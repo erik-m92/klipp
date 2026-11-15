@@ -1,0 +1,29 @@
+{
+  "name": "yt-downloader",
+  "productName": "YT Downloader",
+  "version": "1.0.0",
+  "description": "Downloader für Mac und Windows: YouTube, Spotify, TikTok und Instagram Reels als MP4 oder MP3, mit Zwischenablage-Erkennung und Popup.",
+  "main": "src/main/main.js",
+  "author": "Erik Michel",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "vite build",
+    "test": "node --test test/",
+    "start": "vite build && electron .",
+    "icons": "node scripts/make-icons.js",
+    "dist": "vite build && electron-builder --mac --win",
+    "dist:mac": "vite build && electron-builder --mac",
+    "dist:win": "vite build && electron-builder --win",
+    "dist:dir": "vite build && electron-builder --dir"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "45.1.0",
+    "electron-builder": "26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.3.8"
+  }
+}
