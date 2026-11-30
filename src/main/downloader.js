@@ -12,16 +12,16 @@ const spotify = require('./spotify');
 const IS_WIN = process.platform === 'win32';
 
 const PP_LABELS = {
-  ExtractAudio: 'Konvertiere zu MP3',
-  Merger: 'Füge Video und Audio zusammen',
-  VideoRemuxer: 'Konvertiere Container',
-  VideoConvertor: 'Konvertiere Video',
-  EmbedThumbnail: 'Bette Cover ein',
-  Metadata: 'Schreibe Metadaten',
-  FFmpegMetadata: 'Schreibe Metadaten',
-  MoveFiles: 'Verschiebe Datei',
-  FixupM4a: 'Repariere Audio',
-  FixupM3u8: 'Repariere Stream',
+  ExtractAudio: 'Converting to MP3',
+  Merger: 'Merging video and audio',
+  VideoRemuxer: 'Converting container',
+  VideoConvertor: 'Converting video',
+  EmbedThumbnail: 'Embedding cover',
+  Metadata: 'Writing metadata',
+  FFmpegMetadata: 'Writing metadata',
+  MoveFiles: 'Moving file',
+  FixupM4a: 'Fixing audio',
+  FixupM3u8: 'Fixing stream',
 };
 
 // Begriffe, die auf eine andere Version des Songs hindeuten (Live, Cover, Remix ...).
@@ -60,7 +60,7 @@ function sanitizeName(name) {
     .replace(/\s+/g, ' ')
     .replace(/^\.+|[. ]+$/g, '')
     .trim()
-    .slice(0, 150) || 'Unbenannt';
+    .slice(0, 150) || 'Untitled';
 }
 
 function norm(s) {
@@ -174,7 +174,7 @@ class Downloader extends EventEmitter {
       spotify: isSpotify ? sp : null,
       match: null,
       status: 'queued',
-      stage: 'Wartet',
+      stage: 'Queued',
       percent: 0,
       downloaded: '',
       total: '',
@@ -202,7 +202,7 @@ class Downloader extends EventEmitter {
   // Spotify-Song oder alle Songs einer Liste einreihen; gibt die angelegten Auftraege zurueck.
   addSpotify(entity, quality) {
     const tracks = entity.kind === 'track' ? [entity] : entity.tracks;
-    if (!tracks.length) throw new Error('Diese Spotify-Liste enthält keine abspielbaren Songs.');
+    if (!tracks.length) throw new Error('This Spotify list has no playable songs.');
     return tracks.map(track => this.add({ source: 'spotify', url: track.url, kind: 'track', format: 'mp3', quality, spotify: track }));
   }
 
@@ -219,7 +219,7 @@ class Downloader extends EventEmitter {
   fail(item, message) {
     item.status = 'error';
     item.error = message;
-    item.stage = 'Fehler';
+    item.stage = 'Error';
     item.finishedAt = Date.now();
     this.changed(true);
     this.emit('failed', publicItem(item));
@@ -227,7 +227,7 @@ class Downloader extends EventEmitter {
 
   async run(item) {
     item.status = 'running';
-    item.stage = 'Starte …';
+    item.stage = 'Starting …';
     item.percent = 0;
     item.error = null;
     item.lastError = null;
@@ -236,22 +236,22 @@ class Downloader extends EventEmitter {
 
     let bins = this.binaries.getStatus();
     if (!bins.ytDlp || bins.busy) {
-      item.stage = 'Warte auf Tools …';
+      item.stage = 'Waiting for tools …';
       this.changed(true);
       bins = await this.binaries.ready();
     }
     if (item.status !== 'running') { // inzwischen abgebrochen
-      item.stage = 'Abgebrochen';
+      item.stage = 'Cancelled';
       this.changed(true);
       return;
     }
-    if (!bins.ytDlp) return this.fail(item, bins.error || 'yt-dlp ist nicht verfügbar.');
+    if (!bins.ytDlp) return this.fail(item, bins.error || 'yt-dlp isn’t available.');
 
     const settings = this.settings.get();
     try {
       fs.mkdirSync(settings.downloadDir, { recursive: true });
     } catch (err) {
-      return this.fail(item, 'Download-Ordner nicht beschreibbar: ' + err.message);
+      return this.fail(item, 'Can’t write to the download folder: ' + err.message);
     }
 
     try {
@@ -259,7 +259,7 @@ class Downloader extends EventEmitter {
       else await this.runYouTube(item, settings, bins);
     } catch (err) {
       if (item.status === 'cancelled') {
-        item.stage = 'Abgebrochen';
+        item.stage = 'Cancelled';
         item.finishedAt = Date.now();
         this.changed(true);
         return;
@@ -267,14 +267,14 @@ class Downloader extends EventEmitter {
       return this.fail(item, err.message || String(err));
     }
     if (item.status === 'cancelled') {
-      item.stage = 'Abgebrochen';
+      item.stage = 'Cancelled';
       item.finishedAt = Date.now();
       this.changed(true);
       return;
     }
     item.status = 'done';
     item.percent = 100;
-    item.stage = 'Fertig';
+    item.stage = 'Done';
     item.speed = '';
     item.eta = '';
     item.finishedAt = Date.now();
@@ -330,7 +330,7 @@ class Downloader extends EventEmitter {
     // Die Server (vor allem TikTok) antworten gelegentlich mit 403; ein neuer Versuch holt frische Links.
     let code = -1;
     for (let attempt = 1; attempt <= 3; attempt++) {
-      item.stage = attempt === 1 ? 'Hole Informationen …' : `Neuer Versuch (${attempt}/3) …`;
+      item.stage = attempt === 1 ? 'Fetching info …' : `Retrying (${attempt}/3) …`;
       item.lastError = null;
       item._files = [];
       code = await this.spawnYtDlp(item, bins, args);
@@ -343,14 +343,14 @@ class Downloader extends EventEmitter {
     item.filePath = item.files[item.files.length - 1] || null;
     if (code !== 0) {
       // Playlist: yt-dlp endet mit Fehler, sobald ein Video fehlt; sagen, wie viel trotzdem geladen wurde.
-      const got = item.kind === 'playlist' && item.files.length ? `${item.files.length} von ${item.playlistCount || '?'} geladen. ` : '';
-      throw new Error(got + (item.lastError || `yt-dlp wurde mit Code ${code} beendet.`));
+      const got = item.kind === 'playlist' && item.files.length ? `${item.files.length} of ${item.playlistCount || '?'} downloaded. ` : '';
+      throw new Error(got + (item.lastError || `yt-dlp exited with code ${code}.`));
     }
   }
 
   // Spotify: Song-Daten holen, auf YouTube suchen, als MP3 laden, mit Spotify-Tags versehen.
   async runSpotify(item, settings, bins) {
-    item.stage = 'Hole Song-Daten von Spotify …';
+    item.stage = 'Fetching song data from Spotify …';
     this.changed(true);
     let sp = item.spotify || {};
     if (!sp.title || !sp.cover || !sp.durationMs || !sp.year) {
@@ -371,7 +371,7 @@ class Downloader extends EventEmitter {
     }
     item._target = target;
 
-    item.stage = 'Suche auf YouTube …';
+    item.stage = 'Searching YouTube …';
     this.changed(true);
     const match = await this.searchYouTube(item, sp, bins);
     if (item.status !== 'running') return;
@@ -379,20 +379,20 @@ class Downloader extends EventEmitter {
     item.log.push(`Treffer: ${match.title} (${match.channel || '?'}, Score ${match.score})`);
     this.changed(true);
 
-    const tmpDir = path.join(os.tmpdir(), 'yt-downloader', item.id);
+    const tmpDir = path.join(os.tmpdir(), 'klipp', item.id);
     await fsp.mkdir(tmpDir, { recursive: true });
     try {
       const args = [...this.baseArgs(bins), '--no-playlist', '-o', path.join(tmpDir, '%(id)s.%(ext)s'),
         '-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', String(item.quality || '0'),
         '--', `https://www.youtube.com/watch?v=${match.id}`];
-      item.stage = 'Lädt herunter';
+      item.stage = 'Downloading';
       const code = await this.spawnYtDlp(item, bins, args);
       if (item.status === 'cancelled') return;
-      if (code !== 0) throw new Error(item.lastError || `yt-dlp wurde mit Code ${code} beendet.`);
+      if (code !== 0) throw new Error(item.lastError || `yt-dlp exited with code ${code}.`);
       const downloaded = item._files[item._files.length - 1];
-      if (!downloaded || !fs.existsSync(downloaded)) throw new Error('Die heruntergeladene Datei wurde nicht gefunden.');
+      if (!downloaded || !fs.existsSync(downloaded)) throw new Error('The downloaded file wasn’t found.');
 
-      item.stage = 'Schreibe Spotify-Tags';
+      item.stage = 'Writing Spotify tags';
       item.percent = 100;
       this.changed(true);
       await fsp.mkdir(path.dirname(target), { recursive: true });
@@ -410,7 +410,7 @@ class Downloader extends EventEmitter {
   }
 
   spotifyTargetPath(sp, downloadDir) {
-    const artists = sp.artists && sp.artists.length ? sp.artists.join(', ') : 'Unbekannt';
+    const artists = sp.artists && sp.artists.length ? sp.artists.join(', ') : 'Unknown';
     let dir = downloadDir;
     let name = `${artists} - ${sp.title}`;
     if (sp.collection && sp.collection.kind === 'album') {
@@ -429,7 +429,7 @@ class Downloader extends EventEmitter {
     item.log.push('$ yt-dlp ' + args.join(' '));
     const json = await new Promise((resolve, reject) => {
       const child = execFile(bins.ytDlp.path, args, { env: ytDlpEnv(), windowsHide: true, maxBuffer: 32 * 1024 * 1024, timeout: 90000 }, (err, stdout, stderr) => {
-        if (err && !stdout) return reject(new Error('YouTube-Suche fehlgeschlagen: ' + cleanError(String(stderr || err.message).trim().split(/\r?\n/).pop() || '')));
+        if (err && !stdout) return reject(new Error('YouTube search failed: ' + cleanError(String(stderr || err.message).trim().split(/\r?\n/).pop() || '')));
         resolve(String(stdout));
       });
       item._proc = child;
@@ -439,13 +439,13 @@ class Downloader extends EventEmitter {
     try {
       entries = (JSON.parse(json).entries || []).filter(Boolean);
     } catch {
-      throw new Error('YouTube-Suche lieferte keine lesbaren Daten.');
+      throw new Error('YouTube search returned unreadable data.');
     }
-    if (!entries.length) throw new Error('Auf YouTube wurde nichts zu diesem Song gefunden.');
+    if (!entries.length) throw new Error('Nothing found on YouTube for this song.');
     const scored = entries.map(e => ({ entry: e, ...scoreCandidate(e, sp) })).sort((a, b) => b.score - a.score);
     for (const c of scored.slice(0, 5)) item.log.push(`  ${c.score}  ${c.entry.title} [${c.entry.channel || c.entry.uploader || '?'}] ${c.reasons.join(' ')}`);
     const best = scored[0];
-    if (best.score < 20) throw new Error(`Kein passender Treffer auf YouTube (bester: „${best.entry.title}“).`);
+    if (best.score < 20) throw new Error(`No good match on YouTube (best: “${best.entry.title}”).`);
     return { id: best.entry.id, title: best.entry.title, channel: best.entry.channel || best.entry.uploader || null, duration: best.entry.duration || null, score: best.score, url: `https://www.youtube.com/watch?v=${best.entry.id}` };
   }
 
@@ -485,7 +485,7 @@ class Downloader extends EventEmitter {
     args.push(output);
     return new Promise((resolve, reject) => {
       execFile(ffmpeg, args, { windowsHide: true, maxBuffer: 4 * 1024 * 1024, timeout: 120000 }, (err, _stdout, stderr) => {
-        if (err) return reject(new Error('Tags konnten nicht geschrieben werden: ' + String(stderr || err.message).trim().split(/\r?\n/).pop()));
+        if (err) return reject(new Error('Couldn’t write tags: ' + String(stderr || err.message).trim().split(/\r?\n/).pop()));
         resolve();
       });
     });
@@ -498,7 +498,7 @@ class Downloader extends EventEmitter {
     try {
       proc = spawn(bins.ytDlp.path, args, { env: ytDlpEnv(), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (err) {
-      throw new Error('yt-dlp konnte nicht gestartet werden: ' + err.message);
+      throw new Error('Couldn’t start yt-dlp: ' + err.message);
     }
     item._proc = proc;
     lineReader(proc.stdout, line => this.onStdout(item, line));
@@ -524,14 +524,14 @@ class Downloader extends EventEmitter {
       item.total = ((total || '').trim() || (estimate || '').trim());
       item.speed = (speed || '').trim();
       item.eta = (eta || '').trim();
-      item.stage = 'Lädt herunter';
+      item.stage = 'Downloading';
       this.changed();
       return;
     }
     if (line.startsWith('[PP]')) {
       const [status, name] = line.slice(4).split('|');
       if (status === 'started') {
-        item.stage = PP_LABELS[(name || '').trim()] || 'Verarbeite …';
+        item.stage = PP_LABELS[(name || '').trim()] || 'Processing …';
         item.speed = '';
         item.eta = '';
         this.changed(true);
@@ -598,14 +598,14 @@ class Downloader extends EventEmitter {
     if (!item) return false;
     if (item.status === 'queued') {
       item.status = 'cancelled';
-      item.stage = 'Abgebrochen';
+      item.stage = 'Cancelled';
       item.finishedAt = Date.now();
       this.changed(true);
       return true;
     }
     if (item.status !== 'running') return false;
     item.status = 'cancelled';
-    item.stage = 'Breche ab …';
+    item.stage = 'Cancelling …';
     this.changed(true);
     if (item._proc) this.killProcess(item._proc);
     return true;
@@ -635,7 +635,7 @@ class Downloader extends EventEmitter {
     const item = this.find(id);
     if (!item || item._busy || item.status === 'running' || item.status === 'queued') return false;
     item.status = 'queued';
-    item.stage = 'Wartet';
+    item.stage = 'Queued';
     item.percent = 0;
     item.error = null;
     item.lastError = null;

@@ -1,21 +1,21 @@
 'use strict';
 // Nur fuer Tests waehrend der Entwicklung, gesteuert ueber Umgebungsvariablen:
-//   YTDL_SCREENSHOT_DIR   Ordner fuer Screenshots von Hauptfenster und Popup
-//   YTDL_TEST_URL         Link, der dem Popup angeboten wird
-//   YTDL_TEST_DOWNLOAD=1  waehlt im Popup das Format YTDL_TEST_FORMAT (mp3|mp4) und laedt herunter
-//   YTDL_TEST_CLIPBOARD   Link, der in die Zwischenablage geschrieben wird (testet die Erkennung)
-//   YTDL_TEST_SETTINGS=1  Screenshot der Einstellungen
-//   YTDL_TEST_QUIT=1      App nach dem Test beenden
+//   KLIPP_SCREENSHOT_DIR   Ordner fuer Screenshots von Hauptfenster und Popup
+//   KLIPP_TEST_URL         Link, der dem Popup angeboten wird
+//   KLIPP_TEST_DOWNLOAD=1  waehlt im Popup das Format KLIPP_TEST_FORMAT (mp3|mp4) und laedt herunter
+//   KLIPP_TEST_CLIPBOARD   Link, der in die Zwischenablage geschrieben wird (testet die Erkennung)
+//   KLIPP_TEST_SETTINGS=1  Screenshot der Einstellungen
+//   KLIPP_TEST_QUIT=1      App nach dem Test beenden
 const path = require('node:path');
 const fs = require('node:fs');
 
 function install({ clipboard, settings, downloader, watcher, popup, parseLink, getMainWindow, quit }) {
-  const shotDir = process.env.YTDL_SCREENSHOT_DIR;
-  const testUrl = process.env.YTDL_TEST_URL;
-  const testFormat = process.env.YTDL_TEST_FORMAT || 'mp3';
-  if (!shotDir && !testUrl && !process.env.YTDL_TEST_CLIPBOARD) return;
+  const shotDir = process.env.KLIPP_SCREENSHOT_DIR;
+  const testUrl = process.env.KLIPP_TEST_URL;
+  const testFormat = process.env.KLIPP_TEST_FORMAT || 'mp3';
+  if (!shotDir && !testUrl && !process.env.KLIPP_TEST_CLIPBOARD) return;
   const log = (...args) => console.log('[dev]', ...args);
-  const maybeQuit = () => { if (process.env.YTDL_TEST_QUIT) quit(); };
+  const maybeQuit = () => { if (process.env.KLIPP_TEST_QUIT) quit(); };
 
   const capture = async (win, name) => {
     if (!shotDir || !win || win.isDestroyed()) return;
@@ -39,16 +39,16 @@ function install({ clipboard, settings, downloader, watcher, popup, parseLink, g
   setTimeout(async () => {
     const mainWindow = getMainWindow();
     await capture(mainWindow, 'main.png');
-    if (process.env.YTDL_TEST_SETTINGS && mainWindow) {
+    if (process.env.KLIPP_TEST_SETTINGS && mainWindow) {
       await mainWindow.webContents.executeJavaScript("document.getElementById('btnSettings').click()");
       await capture(mainWindow, 'main-settings.png');
       await mainWindow.webContents.executeJavaScript("document.getElementById('btnCloseSettings').click()");
     }
-    if (process.env.YTDL_TEST_CLIPBOARD) {
+    if (process.env.KLIPP_TEST_CLIPBOARD) {
       // simuliert das Kopieren eines Links durch den Benutzer
       await clipboard.writeText('irgendein anderer Text');
       await new Promise(r => setTimeout(r, 1500));
-      await clipboard.writeText(process.env.YTDL_TEST_CLIPBOARD);
+      await clipboard.writeText(process.env.KLIPP_TEST_CLIPBOARD);
       log('clipboard set');
       setTimeout(async () => {
         log('watcher running:', watcher.running, 'lastText:', JSON.stringify(watcher.lastText), 'settings.clipboardWatch:', settings.get().clipboardWatch);
@@ -60,7 +60,7 @@ function install({ clipboard, settings, downloader, watcher, popup, parseLink, g
     const link = parseLink(testUrl);
     if (link) await popup.offerLink(link);
     setTimeout(() => capture(popup.win, 'popup-offer.png'), 1500);
-    if (!process.env.YTDL_TEST_DOWNLOAD) return;
+    if (!process.env.KLIPP_TEST_DOWNLOAD) return;
     setTimeout(async () => {
       const item = await popup.choose(popup.offer && popup.offer.offerId, testFormat);
       log('enqueued', item && item.id);

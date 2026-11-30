@@ -45,7 +45,7 @@ class PopupManager {
       hasShadow: false,
       show: false,
       backgroundColor: '#00000000',
-      title: 'YT Downloader Popup',
+      title: 'Klipp Popup',
       webPreferences: {
         preload: path.join(__dirname, '../preload/popup-preload.js'),
         contextIsolation: true,
@@ -187,12 +187,12 @@ class PopupManager {
 
     if (offer.source === 'spotify') {
       if (!offer.infoLoaded) {
-        this.send('popup:busy', { text: 'Lade Spotify-Daten …' });
+        this.send('popup:busy', { text: 'Loading Spotify data …' });
         this.armHideTimer(0);
         await offer.pending;
         if (this.offer !== offer) return null;
         if (!offer.infoLoaded) {
-          this.send('popup:error', { text: offer.error || 'Spotify-Daten konnten nicht geladen werden.' });
+          this.send('popup:error', { text: offer.error || 'Couldn’t load Spotify data.' });
           this.armHideTimer(12000);
           return null;
         }

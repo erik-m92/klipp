@@ -5,10 +5,10 @@ import { DownloadIcon, FolderIcon, LinkIcon, MusicIcon, VideoIcon } from '../sha
 function previewMeta(info) {
   if (info.source === 'spotify') {
     const kind = info.kind === 'album' ? `Album · ${info.count} Songs` : info.kind === 'playlist' ? `Playlist · ${info.count} Songs` : 'Song';
-    return ['Spotify', kind, 'wird auf YouTube gesucht und als MP3 geladen'].join(' · ');
+    return ['Spotify', kind, 'looked up on YouTube and saved as MP3'].join(' · ');
   }
-  if (info.source === 'tiktok') return [info.author, 'TikTok-Video'].filter(Boolean).join(' · ');
-  if (info.source === 'instagram') return [info.author, 'Instagram-Reel'].filter(Boolean).join(' · ');
+  if (info.source === 'tiktok') return [info.author, 'TikTok video'].filter(Boolean).join(' · ');
+  if (info.source === 'instagram') return [info.author, 'Instagram Reel'].filter(Boolean).join(' · ');
   return [info.author, info.kind === 'playlist' ? 'Playlist' : 'Video'].filter(Boolean).join(' · ');
 }
 
@@ -48,7 +48,7 @@ export default function DownloadForm({ settings, updateSettings }) {
       if (mine !== token.current) return;
       setLoading(false);
       setPreview(info);
-      if (!info) setError(message || 'Dieser Link wird nicht unterstützt. Möglich sind YouTube, Spotify, TikTok und Instagram.');
+      if (!info) setError(message || 'This link isn’t supported. Try YouTube, Spotify, TikTok or Instagram.');
     }, 250);
     return () => clearTimeout(timer);
   }, [url]);
@@ -92,18 +92,18 @@ export default function DownloadForm({ settings, updateSettings }) {
           <input
             id="urlInput"
             type="text"
-            placeholder="Link von YouTube, Spotify, TikTok oder Instagram einfügen …"
+            placeholder="Paste a link from YouTube, Spotify, TikTok or Instagram …"
             spellCheck={false}
             autoComplete="off"
             value={url}
             onChange={e => setUrl(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') start(); }}
           />
-          <button className="ghost-btn" type="button" onClick={paste}>Einfügen</button>
+          <button className="ghost-btn" type="button" onClick={paste}>Paste</button>
         </div>
         <button id="btnDownload" className="primary-btn" type="button" disabled={!preview || submitting} onClick={start}>
           <DownloadIcon size={18} />
-          <span>Herunterladen</span>
+          <span>Download</span>
         </button>
       </div>
 
@@ -113,7 +113,7 @@ export default function DownloadForm({ settings, updateSettings }) {
             className="seg" role="radio" type="button"
             aria-checked={format === 'mp4'}
             disabled={mp3Only}
-            title={mp3Only ? 'Spotify-Songs werden als MP3 geladen' : undefined}
+            title={mp3Only ? 'Spotify songs are saved as MP3' : undefined}
             onClick={() => updateSettings({ defaultFormat: 'mp4' })}
           >
             <VideoIcon /><span>MP4 <small>Video</small></span>
@@ -123,13 +123,13 @@ export default function DownloadForm({ settings, updateSettings }) {
           </button>
         </div>
         <label className="select-wrap">
-          <span className="select-label">Qualität</span>
+          <span className="select-label">Quality</span>
           <select value={quality} onChange={e => setQuality(e.target.value)}>
             {qualities.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
           </select>
         </label>
         <div className="spacer" />
-        <button className="ghost-btn" type="button" title="Download-Ordner öffnen" onClick={() => window.api.shell.openDownloadDir()}>
+        <button className="ghost-btn" type="button" title="Open download folder" onClick={() => window.api.shell.openDownloadDir()}>
           <FolderIcon />
           <span>{baseName(settings.downloadDir) || settings.downloadDir}</span>
         </button>
@@ -139,7 +139,7 @@ export default function DownloadForm({ settings, updateSettings }) {
         <div className="preview">
           {preview && preview.thumbnail && !loading && <img className="preview-thumb" src={preview.thumbnail} alt="" />}
           <div className="preview-text">
-            <div className="preview-title">{loading ? 'Lade Informationen …' : preview.title || preview.url}</div>
+            <div className="preview-title">{loading ? 'Loading info …' : preview.title || preview.url}</div>
             {!loading && <div className="preview-meta">{previewMeta(preview)}</div>}
           </div>
         </div>

@@ -1,10 +1,10 @@
-# YT Downloader
+# Klipp
 
 Desktop-App für **macOS und Windows**, die Inhalte von **YouTube, Spotify, TikTok und Instagram (Reels)** als **MP4** oder **MP3** herunterlädt. Gebaut mit **Electron + React**.
 
 Eine ausführliche Beschreibung aller Funktionen steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-Das Besondere: Die App läuft im Hintergrund und beobachtet die Zwischenablage. Sobald du irgendwo einen unterstützten Link kopierst, erscheint **unten links ein kleines Popup** und fragt, ob du den Link als MP3 oder MP4 laden willst. Ein Klick, fertig. Das Popup zeigt danach den Fortschritt und bietet am Ende „Öffnen“ / „Im Ordner zeigen“ an.
+Das Besondere: Die App läuft im Hintergrund und beobachtet die Zwischenablage. Sobald du irgendwo einen unterstützten Link kopierst, erscheint **unten links ein kleines Popup** und fragt, ob du den Link als MP3 oder MP4 laden willst. Ein Klick, fertig. Das Popup zeigt danach den Fortschritt und bietet am Ende „Open“ / „Show in folder“ an.
 
 Orientiert an [Arroxy](https://github.com/antonio-orionus/Arroxy): Electron als Hülle, [yt-dlp](https://github.com/yt-dlp/yt-dlp) und [ffmpeg](https://ffmpeg.org) als Download- und Konvertierungs-Engine. Beide werden beim ersten Start automatisch geladen (yt-dlp hält sich danach wöchentlich selbst aktuell), ein auf dem System vorhandenes ffmpeg (z. B. per Homebrew) wird bevorzugt verwendet.
 
@@ -40,7 +40,7 @@ npm run icons
 Automatisierter Test ohne Klicken (macht Screenshots, schreibt einen Link in die Zwischenablage, lädt ein kurzes Video und beendet sich; siehe `src/main/devhooks.js`):
 
 ```bash
-YTDL_SCREENSHOT_DIR=/tmp/shots YTDL_TEST_CLIPBOARD="https://youtu.be/jNQXAC9IVRw" YTDL_TEST_URL="https://youtu.be/jNQXAC9IVRw" YTDL_TEST_FORMAT=mp3 YTDL_TEST_DOWNLOAD=1 YTDL_TEST_QUIT=1 npm start
+KLIPP_SCREENSHOT_DIR=/tmp/shots KLIPP_TEST_CLIPBOARD="https://youtu.be/jNQXAC9IVRw" KLIPP_TEST_URL="https://youtu.be/jNQXAC9IVRw" KLIPP_TEST_FORMAT=mp3 KLIPP_TEST_DOWNLOAD=1 KLIPP_TEST_QUIT=1 npm start
 ```
 
 ## Installer bauen
@@ -55,7 +55,7 @@ Der Windows-Build funktioniert auch auf dem Mac. Beide Builds sind **nicht signi
 
 - **macOS**: Gatekeeper blockiert den ersten Start. Einmal im Terminal ausführen, danach startet die App normal:
   ```bash
-  xattr -cr "/Applications/YT Downloader.app"
+  xattr -cr "/Applications/Klipp.app"
   ```
   Alternativ: Rechtsklick auf die App → „Öffnen“.
 - **Windows**: SmartScreen zeigt „Unbekannter Herausgeber“. „Weitere Informationen“ → „Trotzdem ausführen“.
@@ -88,10 +88,10 @@ src/assets/      Tray-Icons
 build/           App-Icon für electron-builder
 ```
 
-Daten der App: `~/Library/Application Support/YT Downloader` (macOS) bzw. `%APPDATA%\YT Downloader` (Windows). Dort liegen `settings.json` und der Ordner `bin/` mit yt-dlp (und ffmpeg, falls es geladen werden musste).
+Daten der App: `~/Library/Application Support/Klipp` (macOS) bzw. `%APPDATA%\Klipp` (Windows). Dort liegen `settings.json` und der Ordner `bin/` mit yt-dlp (und ffmpeg, falls es geladen werden musste).
 
 ## Hinweise
 
 - yt-dlp braucht für YouTube eine JavaScript-Laufzeit. Die App nutzt dafür ihr eigenes Electron (`ELECTRON_RUN_AS_NODE`), es muss also nichts zusätzlich installiert werden.
-- Bei „Beste verfügbare“ Qualität liefert YouTube über 1080p meist VP9/AV1 statt H.264. Die Datei ist dann trotzdem eine .mp4, läuft aber nicht in jedem Player (VLC ja, QuickTime teils nicht). 1080p ist die kompatibelste Wahl.
+- Bei „Best available“ Qualität liefert YouTube über 1080p meist VP9/AV1 statt H.264. Die Datei ist dann trotzdem eine .mp4, läuft aber nicht in jedem Player (VLC ja, QuickTime teils nicht). 1080p ist die kompatibelste Wahl.
 - Bitte nur Inhalte herunterladen, für die du die Rechte hast.

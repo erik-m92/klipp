@@ -1,18 +1,18 @@
 export const VIDEO_QUALITIES = [
-  ['best', 'Beste verfügbare (bis 4K/8K)'],
+  ['best', 'Best available (up to 4K/8K)'],
   ['2160', '2160p · 4K'],
   ['1440', '1440p'],
-  ['1080', '1080p · Full HD (empfohlen)'],
+  ['1080', '1080p · Full HD (recommended)'],
   ['720', '720p'],
   ['480', '480p'],
 ];
 export const AUDIO_QUALITIES = [
-  ['0', 'Beste (VBR, ca. 250 kbit/s)'],
-  ['320K', '320 kbit/s'],
-  ['192K', '192 kbit/s'],
-  ['128K', '128 kbit/s'],
+  ['0', 'Best (VBR, approx. 250 kbps)'],
+  ['320K', '320 kbps'],
+  ['192K', '192 kbps'],
+  ['128K', '128 kbps'],
 ];
-export const STATUS_LABEL = { queued: 'Wartet', running: 'Läuft', done: 'Fertig', error: 'Fehler', cancelled: 'Abgebrochen' };
+export const STATUS_LABEL = { queued: 'Queued', running: 'Running', done: 'Done', error: 'Error', cancelled: 'Cancelled' };
 export const SOURCE_LABEL = { spotify: 'Spotify', tiktok: 'TikTok', instagram: 'Instagram' };
 
 export function baseName(p) {

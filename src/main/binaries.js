@@ -109,7 +109,7 @@ class Binaries extends EventEmitter {
   async ensure() {
     if (this.status.busy) return this.ready();
     this._ready = (async () => {
-      this.emitStatus({ busy: true, error: null, message: 'Prüfe Tools …', progress: null });
+      this.emitStatus({ busy: true, error: null, message: 'Checking tools …', progress: null });
       try {
         await fsp.mkdir(this.dir, { recursive: true });
         const errors = [];
@@ -155,7 +155,7 @@ class Binaries extends EventEmitter {
       this.emitStatus({ ytDlp: { path: system, source: 'system', version } });
       return;
     }
-    throw new Error('yt-dlp konnte nicht geladen werden (keine Internetverbindung?).');
+    throw new Error('Couldn’t download yt-dlp (no internet connection?).');
   }
 
   async downloadYtDlp() {
@@ -163,7 +163,7 @@ class Binaries extends EventEmitter {
     const url = `https://github.com/yt-dlp/yt-dlp/releases/latest/download/${ytDlpAsset()}`;
     await this.download(url, managed, { label: 'yt-dlp' });
     const version = await this.probeVersion(managed, ['--version'], /^(\d{4}\.\d{2}\.\d{2}\S*)/m);
-    if (!version) throw new Error('Das geladene yt-dlp startet nicht.');
+    if (!version) throw new Error('The downloaded yt-dlp won’t start.');
     this.emitStatus({ ytDlp: { path: managed, source: 'managed', version } });
   }
 
@@ -196,10 +196,10 @@ class Binaries extends EventEmitter {
   // Ruft "yt-dlp -U" auf; true bei Erfolg.
   async selfUpdate() {
     const current = this.status.ytDlp;
-    this.emitStatus({ message: 'Aktualisiere yt-dlp …' });
+    this.emitStatus({ message: 'Updating yt-dlp …' });
     const r = await run(current.path, ['-U'], { timeout: 120000 });
     const version = await this.probeVersion(current.path, ['--version'], /^(\d{4}\.\d{2}\.\d{2}\S*)/m);
-    this.emitStatus({ message: '', ytDlp: { ...current, version: version || current.version }, error: r.ok ? null : (r.stderr.trim().split(/\r?\n/).pop() || 'Update fehlgeschlagen') });
+    this.emitStatus({ message: '', ytDlp: { ...current, version: version || current.version }, error: r.ok ? null : (r.stderr.trim().split(/\r?\n/).pop() || 'Update failed') });
     return r.ok;
   }
 
@@ -219,23 +219,23 @@ class Binaries extends EventEmitter {
     }
     const asset = ffmpegAsset();
     const sha256 = FFMPEG_SHA256[asset];
-    if (!sha256) throw new Error(`ffmpeg konnte nicht geladen werden: keine Prüfsumme für ${asset}.`);
+    if (!sha256) throw new Error(`Couldn’t download ffmpeg: no checksum for ${asset}.`);
     const url = `https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_STATIC_TAG}/${asset}`;
     try {
       await this.download(url, managed, { gunzip: true, label: 'ffmpeg', sha256 });
     } catch (err) {
-      throw new Error('ffmpeg konnte nicht geladen werden: ' + err.message);
+      throw new Error('Couldn’t download ffmpeg: ' + err.message);
     }
     const version = await this.probeVersion(managed, ['-version'], /ffmpeg version (\S+)/);
-    if (!version) throw new Error('Das geladene ffmpeg startet nicht.');
+    if (!version) throw new Error('The downloaded ffmpeg won’t start.');
     this.emitStatus({ ffmpeg: { path: managed, source: 'managed', version } });
   }
 
-  async download(url, dest, { gunzip = false, label = 'Datei', sha256 = null } = {}) {
+  async download(url, dest, { gunzip = false, label = 'file', sha256 = null } = {}) {
     const hash = sha256 ? crypto.createHash('sha256') : null;
-    this.emitStatus({ message: `Lade ${label} …`, progress: 0 });
+    this.emitStatus({ message: `Downloading ${label} …`, progress: 0 });
     const res = await net.fetch(url, { redirect: 'follow' });
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} für ${url}`);
+    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} for ${url}`);
     const total = Number(res.headers.get('content-length')) || 0;
     let received = 0;
     let lastEmit = 0;
@@ -249,7 +249,7 @@ class Binaries extends EventEmitter {
           lastEmit = now;
           self.emitStatus({
             progress: total ? received / total : null,
-            message: `Lade ${label} … ${fmtMB(received)}${total ? ' / ' + fmtMB(total) : ''}`,
+            message: `Downloading ${label} … ${fmtMB(received)}${total ? ' / ' + fmtMB(total) : ''}`,
           });
         }
         cb(null, chunk);
@@ -261,7 +261,7 @@ class Binaries extends EventEmitter {
     stages.push(fs.createWriteStream(tmp));
     try {
       await pipeline(...stages);
-      if (hash && hash.digest('hex') !== sha256) throw new Error(`Prüfsumme von ${label} stimmt nicht.`);
+      if (hash && hash.digest('hex') !== sha256) throw new Error(`Checksum of ${label} doesn’t match.`);
     } catch (err) {
       await fsp.rm(tmp, { force: true }).catch(() => {});
       throw err;

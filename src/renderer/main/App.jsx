@@ -3,25 +3,25 @@ import { useAppInfo, useBinaries, useQueue, useSettings } from './hooks.js';
 import DownloadForm from './DownloadForm.jsx';
 import QueueItem from './QueueItem.jsx';
 import SettingsSheet from './SettingsSheet.jsx';
-import { ClipboardIcon, GearIcon, PlayIcon } from '../shared/icons.jsx';
+import { ClipboardIcon, GearIcon } from '../shared/icons.jsx';
 
 function ToolsChip({ binaries, onClick }) {
   let cls = 'chip-busy';
-  let text = 'Prüfe Tools …';
+  let text = 'Checking tools …';
   if (binaries) {
     if (binaries.busy) {
       const pct = typeof binaries.progress === 'number' ? ` ${Math.round(binaries.progress * 100)}%` : '';
-      text = (binaries.message || 'Prüfe Tools …') + pct;
+      text = (binaries.message || 'Checking tools …') + pct;
     } else if (binaries.error || !binaries.ytDlp) {
       cls = 'chip-error';
-      text = binaries.ytDlp ? 'Tools mit Problemen' : 'yt-dlp fehlt';
+      text = binaries.ytDlp ? 'Tool problems' : 'yt-dlp missing';
     } else {
       cls = 'chip-ok';
-      text = `Bereit · yt-dlp ${binaries.ytDlp.version || ''}${binaries.ffmpeg ? '' : ' · ffmpeg fehlt'}`;
+      text = `Ready · yt-dlp ${binaries.ytDlp.version || ''}${binaries.ffmpeg ? '' : ' · ffmpeg missing'}`;
     }
   }
   return (
-    <div id="toolsChip" className={`chip ${cls}`} title="Status der Hilfsprogramme" onClick={onClick}>
+    <div id="toolsChip" className={`chip ${cls}`} title="Tool status" onClick={onClick}>
       <span className="chip-dot" />
       <span>{text}</span>
     </div>
@@ -47,12 +47,12 @@ export default function App() {
 
       <header className="titlebar">
         <div className="brand">
-          <span className="logo" aria-hidden="true"><PlayIcon /></span>
-          <span className="brand-name">YT Downloader</span>
+          <span className="logo" aria-hidden="true"><ClipboardIcon size={18} width={2.2} /></span>
+          <span className="brand-name">Klipp</span>
         </div>
         <div className="titlebar-right">
           <ToolsChip binaries={binaries} onClick={() => setSettingsOpen(true)} />
-          <button id="btnSettings" className="icon-btn" title="Einstellungen" aria-label="Einstellungen" onClick={() => setSettingsOpen(true)}>
+          <button id="btnSettings" className="icon-btn" title="Settings" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
             <GearIcon size={18} />
           </button>
         </div>
@@ -65,7 +65,7 @@ export default function App() {
           <div className="section-head">
             <h2>Downloads</h2>
             <div className="section-actions">
-              <button className="ghost-btn small" type="button" onClick={() => window.api.queue.clearFinished()}>Erledigte entfernen</button>
+              <button className="ghost-btn small" type="button" onClick={() => window.api.queue.clearFinished()}>Clear finished</button>
             </div>
           </div>
           {items.length > 0 ? (
@@ -75,9 +75,9 @@ export default function App() {
           ) : (
             <div className="empty">
               <div className="empty-icon"><ClipboardIcon size={28} /></div>
-              <h3>Noch nichts heruntergeladen</h3>
-              <p>Kopiere irgendwo einen Link von YouTube, Spotify, TikTok oder Instagram. Unten links erscheint ein kleines Popup, in dem du MP3 oder MP4 wählst. Oder füge den Link oben ein.</p>
-              <p className="empty-hint">Spotify-Songs werden anhand ihrer Daten auf YouTube gesucht, als MP3 geladen und mit Titel, Künstler, Album und Cover von Spotify getaggt.</p>
+              <h3>Nothing downloaded yet</h3>
+              <p>Copy a link from YouTube, Spotify, TikTok or Instagram anywhere. A small popup appears in the bottom left where you pick MP3 or MP4. Or paste the link above.</p>
+              <p className="empty-hint">Spotify songs are looked up on YouTube, saved as MP3 and tagged with title, artist, album and cover from Spotify.</p>
             </div>
           )}
         </section>

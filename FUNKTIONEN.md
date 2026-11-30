@@ -1,8 +1,8 @@
-# YT Downloader: Was die App kann
+# Klipp: Was die App kann
 
 Stand: Version 1.0.0, November 2026
 
-YT Downloader ist eine Desktop-App für **macOS und Windows**. Sie lädt Videos und Musik von YouTube, Spotify, TikTok und Instagram als **MP4** (Video) oder **MP3** (Audio) herunter. Die App beobachtet die Zwischenablage: Sobald ein passender Link kopiert wird, erscheint unten links ein kleines Popup, und ein Klick startet den Download.
+Klipp ist eine Desktop-App für **macOS und Windows**. Sie lädt Videos und Musik von YouTube, Spotify, TikTok und Instagram als **MP4** (Video) oder **MP3** (Audio) herunter. Die App beobachtet die Zwischenablage: Sobald ein passender Link kopiert wird, erscheint unten links ein kleines Popup, und ein Klick startet den Download.
 
 ## Inhalt
 
@@ -41,9 +41,9 @@ Das Popup ist der schnellste Weg zum Download. Die App muss dafür nicht im Vord
 
 1. Du kopierst irgendwo einen Link, zum Beispiel im Browser oder in einer App.
 2. Unten links erscheint das Popup mit Vorschaubild, Titel und der erkannten Quelle.
-3. Du klickst auf **MP3** oder **MP4**. Bei Spotify gibt es nur „MP3 laden“.
+3. Du klickst auf **MP3** oder **MP4**. Bei Spotify gibt es nur „Get MP3“.
 4. Das Popup zeigt den Fortschritt mit Prozent, Geschwindigkeit und Restzeit.
-5. Am Ende bietet es **Öffnen** und **Im Ordner zeigen** an.
+5. Am Ende bietet es **Open** und **Show in folder** an.
 
 Weitere Eigenschaften:
 
@@ -60,20 +60,20 @@ Weitere Eigenschaften:
 
 **Link-Eingabe**
 
-- Link einfügen oder mit dem Button **Einfügen** aus der Zwischenablage holen.
+- Link einfügen oder mit dem Button **Paste** aus der Zwischenablage holen.
 - Die App zeigt sofort eine Vorschau mit Titel, Urheber und Vorschaubild.
 - Der Link darf auch mitten in einem Text stehen, er wird herausgesucht.
-- Enter oder **Herunterladen** startet den Download.
+- Enter oder **Download** startet den Download.
 - Nicht unterstützte Links werden mit einer klaren Meldung abgelehnt.
 
 **Downloadliste**
 
 Jeder Eintrag zeigt Vorschaubild, Titel, Quelle, Format, Qualität und Status.
 
-- **Status:** Wartet, Läuft, Fertig, Fehler, Abgebrochen
-- **Während des Downloads:** Fortschrittsbalken, geladene Menge, Geschwindigkeit, Restzeit und der aktuelle Arbeitsschritt, zum Beispiel „Konvertiere zu MP3“
-- **Aktionen:** Abbrechen, Erneut versuchen, Öffnen, Im Ordner zeigen, Entfernen
-- **Erledigte entfernen** räumt die Liste auf. Die Dateien bleiben erhalten.
+- **Status:** Queued, Running, Done, Error, Cancelled
+- **Während des Downloads:** Fortschrittsbalken, geladene Menge, Geschwindigkeit, Restzeit und der aktuelle Arbeitsschritt, zum Beispiel „Converting to MP3“
+- **Aktionen:** Cancel, Retry, Open, Show in folder, Remove
+- **Clear finished** räumt die Liste auf. Die Dateien bleiben erhalten.
 - Bei Spotify steht dabei, welches YouTube-Video als Quelle gewählt wurde.
 - Bei Fehlern steht die Ursache direkt im Eintrag.
 
@@ -156,18 +156,18 @@ Zeichen, die in Dateinamen nicht erlaubt sind, werden entfernt. Lange TikTok-Bes
 
 ## 8. Einstellungen
 
-Das Zahnrad oben rechts öffnet die Einstellungen.
+Das Zahnrad oben rechts öffnet die Einstellungen (Settings).
 
 | Einstellung | Standard | Wirkung |
 |---|---|---|
-| Download-Ordner | Downloads | Zielordner für alle Dateien |
-| Zwischenablage überwachen | an | schaltet das Popup ein oder aus |
-| Popup automatisch ausblenden | 15 Sekunden | 4 bis 120 Sekunden |
-| Standardformat | MP4 | Vorauswahl im Popup und im Hauptfenster |
-| Im Hintergrund weiterlaufen | an | App bleibt nach dem Schließen des Fensters aktiv |
-| Beim Anmelden starten | aus | startet versteckt mit dem System |
-| Benachrichtigung bei Fertigstellung | an | Systemmeldung, wenn das Fenster nicht im Vordergrund ist |
-| Gleichzeitige Downloads | 2 | 1 bis 4 |
+| Download folder | Downloads | Zielordner für alle Dateien |
+| Watch clipboard | an | schaltet das Popup ein oder aus |
+| Auto-hide popup | 15 Sekunden | 4 bis 120 Sekunden |
+| Default format | MP4 | Vorauswahl im Popup und im Hauptfenster |
+| Keep running in background | an | App bleibt nach dem Schließen des Fensters aktiv |
+| Launch at login | aus | startet versteckt mit dem System |
+| Notify when done | an | Systemmeldung, wenn das Fenster nicht im Vordergrund ist |
+| Simultaneous downloads | 2 | 1 bis 4 |
 
 Alle Einstellungen werden sofort gespeichert und bleiben nach einem Neustart erhalten.
 
@@ -177,16 +177,16 @@ Alle Einstellungen werden sofort gespeichert und bleiben nach einem Neustart erh
 - Unter macOS sitzt sie in der **Menüleiste**, unter Windows im **Infobereich** neben der Uhr.
 - Das Menü dort bietet: Fenster öffnen, Zwischenablage-Überwachung umschalten, Download-Ordner öffnen, Beenden.
 - Die App startet nur einmal. Ein zweiter Start holt das vorhandene Fenster nach vorn.
-- Ist „Im Hintergrund weiterlaufen“ aus, beendet das Schließen des Fensters die App.
+- Ist „Keep running in background“ aus, beendet das Schließen des Fensters die App.
 
 ## 10. Hilfsprogramme
 
 Die App nutzt zwei bewährte Open-Source-Werkzeuge und kümmert sich selbst darum:
 
-- **yt-dlp** lädt die Inhalte. Die App holt es beim ersten Start und aktualisiert es einmal pro Woche. In den Einstellungen gibt es zusätzlich **Aktualisieren**.
+- **yt-dlp** lädt die Inhalte. Die App holt es beim ersten Start und aktualisiert es einmal pro Woche. In den Einstellungen gibt es zusätzlich **Update**.
 - **ffmpeg** fügt Bild und Ton zusammen, wandelt in MP3 um und schreibt Cover und Tags. Ein vorhandenes ffmpeg wird verwendet, sonst lädt die App eine eigene Kopie.
 
-Oben rechts zeigt eine Anzeige, ob beide bereit sind. Schlägt ein Download plötzlich fehl, hilft meist ein Klick auf **Aktualisieren**, weil die Plattformen sich oft ändern.
+Oben rechts zeigt eine Anzeige, ob beide bereit sind. Schlägt ein Download plötzlich fehl, hilft meist ein Klick auf **Update**, weil die Plattformen sich oft ändern.
 
 ## 11. Grenzen und Hinweise
 
@@ -200,6 +200,7 @@ Oben rechts zeigt eine Anzeige, ob beide bereit sind. Schlägt ein Download plö
 ## 12. Technik
 
 - **Electron** als Hülle, **React** für die Oberfläche, **Vite** als Build-Werkzeug
+- Die Oberfläche ist auf Englisch.
 - Hauptprozess in Node.js: Warteschlange, Zwischenablage-Überwachung, Popup-Fenster, Menüleisten-Symbol
 - Oberfläche und Hauptprozess sind getrennt. Die Oberfläche hat keinen direkten Zugriff auf das System.
 - Gebaut wird mit electron-builder: DMG und ZIP für macOS (Apple Silicon und Intel), Installer und portable EXE für Windows
