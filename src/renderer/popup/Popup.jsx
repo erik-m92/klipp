@@ -7,31 +7,31 @@ const api = window.popup;
 function offerEyebrow(offer) {
   const count = offer.count ? ` · ${offer.count} Songs` : '';
   if (offer.source === 'spotify') {
-    if (offer.kind === 'album') return 'Spotify-Album erkannt' + count;
-    if (offer.kind === 'playlist') return 'Spotify-Playlist erkannt' + count;
-    return 'Spotify-Song erkannt';
+    if (offer.kind === 'album') return 'Spotify album detected' + count;
+    if (offer.kind === 'playlist') return 'Spotify playlist detected' + count;
+    return 'Spotify song detected';
   }
-  if (offer.source === 'tiktok') return 'TikTok-Video erkannt';
-  if (offer.source === 'instagram') return 'Instagram-Reel erkannt';
-  return offer.kind === 'playlist' ? 'YouTube-Playlist erkannt' : 'YouTube-Link erkannt';
+  if (offer.source === 'tiktok') return 'TikTok video detected';
+  if (offer.source === 'instagram') return 'Instagram Reel detected';
+  return offer.kind === 'playlist' ? 'YouTube playlist detected' : 'YouTube link detected';
 }
 
 function jobView(item) {
   const fmt = item.format.toUpperCase();
   if (item.status === 'queued' || item.status === 'running') {
-    const downloading = item.stage === 'Lädt herunter';
+    const downloading = item.stage === 'Downloading';
     const indeterminate = item.status === 'queued' || (!downloading && (item.percent === 0 || item.percent >= 100));
     const parts = [];
     if (downloading) {
       parts.push(`${item.percent.toFixed(0)}%`);
       if (item.speed) parts.push(item.speed);
-      if (hasEta(item.eta)) parts.push('noch ' + item.eta);
+      if (hasEta(item.eta)) parts.push(item.eta + ' left');
     } else {
       parts.push(item.stage);
     }
     if (item.kind === 'playlist' && item.playlistCount) parts.push(`${item.playlistIndex || 0}/${item.playlistCount}`);
     return {
-      eyebrow: item.status === 'queued' ? 'In der Warteschlange' : item.source === 'spotify' ? 'Lädt MP3 via YouTube …' : `Lädt ${fmt} …`,
+      eyebrow: item.status === 'queued' ? 'Queued' : item.source === 'spotify' ? 'Getting MP3 via YouTube …' : `Downloading ${fmt} …`,
       meta: parts.join(' · '),
       indeterminate,
       width: item.percent,
@@ -39,14 +39,14 @@ function jobView(item) {
   }
   if (item.status === 'done') {
     return {
-      eyebrow: `${fmt} gespeichert`,
-      meta: item.files && item.files.length > 1 ? `${item.files.length} Dateien` : item.filePath ? baseName(item.filePath) : 'Fertig',
+      eyebrow: `${fmt} saved`,
+      meta: item.files && item.files.length > 1 ? `${item.files.length} files` : item.filePath ? baseName(item.filePath) : 'Done',
       width: 100,
       done: true,
     };
   }
   return {
-    eyebrow: item.status === 'cancelled' ? 'Abgebrochen' : 'Download fehlgeschlagen',
+    eyebrow: item.status === 'cancelled' ? 'Cancelled' : 'Download failed',
     meta: item.error || '',
     width: 100,
     failed: true,
@@ -80,8 +80,8 @@ export default function Popup() {
       api.onUpdate(({ offer }) => setView(v => (v.offer && v.offer.offerId === offer.offerId && (v.mode === 'offer' || v.mode === 'busy')
         ? { ...v, offer, mode: offer.error ? 'error' : v.mode, text: offer.error }
         : v))),
-      api.onBusy(({ text }) => setView(v => ({ ...v, mode: 'busy', text: text || 'Lade …' }))),
-      api.onError(({ text }) => setView(v => ({ ...v, mode: 'error', text: text || 'Fehler', showApp: true }))),
+      api.onBusy(({ text }) => setView(v => ({ ...v, mode: 'busy', text: text || 'Loading …' }))),
+      api.onError(({ text }) => setView(v => ({ ...v, mode: 'error', text: text || 'Error', showApp: true }))),
       api.onBatch(({ count, title }) => setView(v => ({ ...v, mode: 'batch', count, title }))),
       api.onJob(({ item }) => setView(v => ({ ...v, mode: 'job', item }))),
       api.onHide(() => setShown(false)),
@@ -107,11 +107,11 @@ export default function Popup() {
     title = item.title;
     thumbnail = item.thumbnail || (offer && offer.thumbnail);
   } else if (mode === 'batch') {
-    eyebrow = `${view.count} Songs in die Warteschlange gelegt`;
+    eyebrow = `${view.count} songs added to the queue`;
     title = view.title;
     thumbnail = offer && offer.thumbnail;
   } else if (offer) {
-    eyebrow = mode === 'error' && spotify ? 'Spotify-Link' : offerEyebrow(offer);
+    eyebrow = mode === 'error' && spotify ? 'Spotify link' : offerEyebrow(offer);
     title = offer.title || offer.url;
     thumbnail = offer.thumbnail;
   }
@@ -136,7 +136,7 @@ export default function Popup() {
           <div className="row">
             {spotify ? (
               <button className="btn primary wide" type="button" onClick={() => choose('mp3')}>
-                <MusicIcon size={15} width={2} /> MP3 laden <small>via YouTube</small>
+                <MusicIcon size={15} width={2} /> Get MP3 <small>via YouTube</small>
               </button>
             ) : (
               <>
@@ -166,14 +166,14 @@ export default function Popup() {
 
         {job && job.done && (
           <div className="row">
-            <button className="btn" type="button" onClick={() => api.action('showInFolder')}>Im Ordner zeigen</button>
-            <button className="btn primary" type="button" onClick={() => api.action('open')}>Öffnen</button>
+            <button className="btn" type="button" onClick={() => api.action('showInFolder')}>Show in folder</button>
+            <button className="btn primary" type="button" onClick={() => api.action('open')}>Open</button>
           </div>
         )}
 
         {mode === 'batch' && (
           <div className="job">
-            <div className="meta">Jeder Song wird auf YouTube gesucht und als MP3 gespeichert.</div>
+            <div className="meta">Each song is looked up on YouTube and saved as MP3.</div>
           </div>
         )}
 
@@ -183,13 +183,13 @@ export default function Popup() {
 
         {((job && item.status === 'error') || mode === 'batch' || (mode === 'error' && view.showApp)) && (
           <div className="row">
-            <button className="btn" type="button" onClick={() => api.action('showApp')}>In der App ansehen</button>
+            <button className="btn" type="button" onClick={() => api.action('showApp')}>View in app</button>
           </div>
         )}
       </div>
 
       {/* Das X blendet nur das Popup aus; ein laufender Download geht im Hauptfenster weiter. */}
-      <button className="close" type="button" aria-label="Schließen" onClick={() => api.dismiss()}>
+      <button className="close" type="button" aria-label="Close" onClick={() => api.dismiss()}>
         <CloseIcon size={14} width={2.4} />
       </button>
 

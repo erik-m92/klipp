@@ -60,7 +60,7 @@ async function resolveLink(link) {
   if (!link || link.kind !== 'short') return link;
   const { url } = await fetchText(link.url);
   const resolved = parseSpotifyUrl(url);
-  if (!resolved || resolved.kind === 'short') throw new Error('Der Spotify-Kurzlink konnte nicht aufgelöst werden.');
+  if (!resolved || resolved.kind === 'short') throw new Error('Couldn’t resolve the Spotify short link.');
   return resolved;
 }
 
@@ -92,14 +92,14 @@ async function fetchEntity(link) {
   const resolved = await resolveLink(link);
   const { text } = await fetchText(`https://open.spotify.com/embed/${resolved.kind}/${resolved.id}`);
   const m = text.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-  if (!m) throw new Error('Spotify hat keine Daten geliefert (Seite geändert?).');
+  if (!m) throw new Error('Spotify returned no data (page changed?).');
   let entity;
   try {
     entity = JSON.parse(m[1]).props.pageProps.state.data.entity;
   } catch {
-    throw new Error('Spotify-Daten konnten nicht gelesen werden.');
+    throw new Error('Couldn’t read Spotify data.');
   }
-  if (!entity || !entity.name) throw new Error('Dieser Spotify-Inhalt ist nicht verfügbar.');
+  if (!entity || !entity.name) throw new Error('This Spotify content isn’t available.');
   const cover = largestImage(entity);
   const year = yearOf(entity);
 

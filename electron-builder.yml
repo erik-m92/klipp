@@ -1,5 +1,5 @@
-appId: de.erikmichel.ytdownloader
-productName: YT Downloader
+appId: de.erikmichel.klipp
+productName: Klipp
 copyright: Copyright © 2026 Erik Michel
 directories:
   output: dist
@@ -48,8 +48,8 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  shortcutName: YT Downloader
-  installerLanguages: [de_DE, en_US]
+  shortcutName: Klipp
+  installerLanguages: [en_US, de_DE]
 portable:
   artifactName: "${productName}-${version}-win-${arch}-portable.${ext}"
 

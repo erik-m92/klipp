@@ -55,7 +55,7 @@ function extractSocialUrl(text) {
 }
 
 function genericTitle(link) {
-  return link.source === 'tiktok' ? 'TikTok-Video' : 'Instagram-Reel';
+  return link.source === 'tiktok' ? 'TikTok video' : 'Instagram Reel';
 }
 
 function firstLine(text, max = 90) {

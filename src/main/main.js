@@ -3,9 +3,26 @@ const path = require('node:path');
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, dialog, Notification, clipboard } = require('electron');
 
 // Gleicher Datenordner in Entwicklung und gepackter App.
-app.setPath('userData', process.env.YTDL_USER_DATA || path.join(app.getPath('appData'), 'YT Downloader'));
-app.setAppUserModelId('de.erikmichel.ytdownloader');
-app.setName('YT Downloader');
+const userData = process.env.KLIPP_USER_DATA || process.env.YTDL_USER_DATA || path.join(app.getPath('appData'), 'Klipp');
+migrateUserData(path.join(app.getPath('appData'), 'YT Downloader'), userData);
+app.setPath('userData', userData);
+app.setAppUserModelId('de.erikmichel.klipp');
+app.setName('Klipp');
+
+// Einmalig: Daten aus der Zeit vor dem Rebranding uebernehmen. Bei Fehler kopieren, alten Ordner liegen lassen.
+function migrateUserData(from, to) {
+  const fs = require('node:fs');
+  if (!fs.existsSync(from) || fs.existsSync(to)) return;
+  try {
+    fs.renameSync(from, to);
+  } catch (err) {
+    try {
+      fs.cpSync(from, to, { recursive: true });
+    } catch (copyErr) {
+      console.warn('Alte Daten konnten nicht uebernommen werden', copyErr.message);
+    }
+  }
+}
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -43,7 +60,7 @@ function boot() {
       minHeight: 560,
       show: false,
       backgroundColor: '#070a12',
-      title: 'YT Downloader',
+      title: 'Klipp',
       titleBarStyle: IS_MAC ? 'hiddenInset' : 'default',
       trafficLightPosition: { x: 16, y: 18 },
       autoHideMenuBar: true,
@@ -71,7 +88,7 @@ function boot() {
       mainWindow.hide();
       if (!settings.get().backgroundHintShown) {
         settings.set({ backgroundHintShown: true });
-        notify('YT Downloader läuft weiter', 'Die App überwacht die Zwischenablage im Hintergrund. Beenden über das Symbol in der Menüleiste bzw. im Infobereich.');
+        notify('Klipp is still running', 'Klipp keeps watching the clipboard in the background. Quit from the menu bar or tray icon.');
       }
     });
     mainWindow.on('closed', () => { mainWindow = null; });
@@ -113,18 +130,18 @@ function boot() {
   function buildTrayMenu() {
     const s = settings.get();
     return Menu.buildFromTemplate([
-      { label: 'YT Downloader öffnen', click: showMainWindow },
+      { label: 'Open Klipp', click: showMainWindow },
       { type: 'separator' },
-      { label: 'Zwischenablage überwachen', type: 'checkbox', checked: s.clipboardWatch, click: (mi) => settings.set({ clipboardWatch: mi.checked }) },
-      { label: 'Download-Ordner öffnen', click: () => shell.openPath(settings.get().downloadDir) },
+      { label: 'Watch clipboard', type: 'checkbox', checked: s.clipboardWatch, click: (mi) => settings.set({ clipboardWatch: mi.checked }) },
+      { label: 'Open download folder', click: () => shell.openPath(settings.get().downloadDir) },
       { type: 'separator' },
-      { label: 'Beenden', click: () => { isQuitting = true; app.quit(); } },
+      { label: 'Quit', click: () => { isQuitting = true; app.quit(); } },
     ]);
   }
 
   function createTray() {
     tray = new Tray(trayIcon());
-    tray.setToolTip('YT Downloader');
+    tray.setToolTip('Klipp');
     tray.setContextMenu(buildTrayMenu());
     if (!IS_MAC) tray.on('click', showMainWindow);
   }
@@ -149,7 +166,7 @@ function boot() {
     ipcMain.handle('settings:set', (_e, patch) => settings.set(patch));
     ipcMain.handle('settings:chooseDir', async () => {
       const result = await dialog.showOpenDialog(mainWindow, {
-        title: 'Download-Ordner wählen',
+        title: 'Choose download folder',
         defaultPath: settings.get().downloadDir,
         properties: ['openDirectory', 'createDirectory'],
       });
@@ -160,7 +177,7 @@ function boot() {
     ipcMain.handle('queue:list', () => downloader.list());
     ipcMain.handle('queue:add', async (_e, req) => {
       const link = extractLink(req.url);
-      if (!link) throw new Error('Dieser Link wird nicht unterstützt (YouTube, Spotify, TikTok, Instagram).');
+      if (!link) throw new Error('This link isn’t supported (YouTube, Spotify, TikTok, Instagram).');
       if (link.source === 'spotify') {
         const entity = req.entity && req.entity.id === link.id ? req.entity : await spotify.fetchEntity(link);
         // Enter vor geladener Vorschau schickt Video-Format und -Qualitaet: dann gilt die Audio-Einstellung.
@@ -206,7 +223,7 @@ function boot() {
       const info = (await fetchInfo(link.url)) || {};
       return {
         ...link,
-        title: info.title || (link.kind === 'playlist' ? 'YouTube-Playlist' : null),
+        title: info.title || (link.kind === 'playlist' ? 'YouTube playlist' : null),
         author: info.author || null,
         thumbnail: info.thumbnail || thumbnailFor(link),
       };
@@ -260,12 +277,12 @@ function boot() {
     downloader.on('done', (item) => {
       if (!settings.get().notifyOnDone) return;
       if (mainWindow && mainWindow.isVisible() && mainWindow.isFocused()) return;
-      notify('Download fertig', item.title, () => { if (item.filePath) shell.showItemInFolder(item.filePath); });
+      notify('Download complete', item.title, () => { if (item.filePath) shell.showItemInFolder(item.filePath); });
     });
     downloader.on('failed', (item) => {
       if (!settings.get().notifyOnDone) return;
       if (mainWindow && mainWindow.isVisible() && mainWindow.isFocused()) return;
-      notify('Download fehlgeschlagen', `${item.title}\n${item.error || ''}`.trim(), showMainWindow);
+      notify('Download failed', `${item.title}\n${item.error || ''}`.trim(), showMainWindow);
     });
     watcher.on('link', link => popup.offerLink(link));
     settings.on('change', applySettings);

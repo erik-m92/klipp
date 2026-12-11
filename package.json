@@ -1,8 +1,8 @@
 {
-  "name": "yt-downloader",
-  "productName": "YT Downloader",
+  "name": "klipp",
+  "productName": "Klipp",
   "version": "1.0.0",
-  "description": "Downloader für Mac und Windows: YouTube, Spotify, TikTok und Instagram Reels als MP4 oder MP3, mit Zwischenablage-Erkennung und Popup.",
+  "description": "Downloader for Mac and Windows: YouTube, Spotify, TikTok and Instagram Reels as MP4 or MP3, with clipboard detection and a popup.",
   "main": "src/main/main.js",
   "author": "Erik Michel",
   "license": "MIT",
