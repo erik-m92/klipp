@@ -1,0 +1,33 @@
+{
+  "name": "klipp",
+  "productName": "Klipp",
+  "version": "1.1.0",
+  "description": "Downloader for Mac and Windows: YouTube, Spotify, TikTok and Instagram Reels as MP4 or MP3, with clipboard detection and a popup.",
+  "main": "src/main/main.js",
+  "author": "Erik Michel",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "vite build",
+    "test": "node --test test/",
+    "start": "vite build && electron .",
+    "icons": "node scripts/make-icons.js",
+    "dist": "vite build && electron-builder --mac --win",
+    "dist:mac": "vite build && electron-builder --mac",
+    "dist:win": "vite build && electron-builder --win",
+    "dist:dir": "vite build && electron-builder --dir"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "45.1.0",
+    "electron-builder": "26.18.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8"
+  }
+}
