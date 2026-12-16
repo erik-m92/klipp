@@ -12,14 +12,14 @@ Die eigentliche Arbeit machen zwei externe Programme: **yt-dlp** (Download) und 
 
 | Heute (Electron) | Datei | In Swift |
 |---|---|---|
-| Hauptprozess, Fenster, Tray, IPC | `src/main/main.js` | `@main App` mit `MenuBarExtra` + `Window`, kein IPC nötig |
-| Einstellungen als JSON | `src/main/settings.js` | `@AppStorage` / `UserDefaults` |
-| Zwischenablage abfragen | `src/main/clipboard.js` | `NSPasteboard.general.changeCount` per `Timer` |
-| Link-Erkennung | `youtube.js`, `spotify.js`, `social.js`, `links.js` | `URLComponents` + `NSRegularExpression` / Swift Regex |
-| Popup-Fenster | `src/main/popup.js` | `NSPanel` (nonactivating) mit `NSHostingView` |
-| Warteschlange, yt-dlp-Aufrufe | `src/main/downloader.js` | `@Observable`-Klasse + `Process` + Swift Concurrency |
-| yt-dlp/ffmpeg holen und prüfen | `src/main/binaries.js` | `URLSession` + `CryptoKit` (SHA-256) + `Process` |
-| Spotify-Metadaten | `src/main/spotify.js` | `URLSession` + `JSONSerialization` |
+| Hauptprozess, Fenster, Tray, IPC | `src/main/main.ts` | `@main App` mit `MenuBarExtra` + `Window`, kein IPC nötig |
+| Einstellungen als JSON | `src/main/settings.ts` | `@AppStorage` / `UserDefaults` |
+| Zwischenablage abfragen | `src/main/clipboard.ts` | `NSPasteboard.general.changeCount` per `Timer` |
+| Link-Erkennung | `youtube.ts`, `spotify.ts`, `social.ts`, `links.ts` | `URLComponents` + `NSRegularExpression` / Swift Regex |
+| Popup-Fenster | `src/main/popup.ts` | `NSPanel` (nonactivating) mit `NSHostingView` |
+| Warteschlange, yt-dlp-Aufrufe | `src/main/downloader.ts` | `@Observable`-Klasse + `Process` + Swift Concurrency |
+| yt-dlp/ffmpeg holen und prüfen | `src/main/binaries.ts` | `URLSession` + `CryptoKit` (SHA-256) + `Process` |
+| Spotify-Metadaten | `src/main/spotify.ts` | `URLSession` + `JSONSerialization` |
 | Oberfläche (React) | `src/renderer/**` | SwiftUI-Views |
 | Mitteilungen | `Notification` | `UserNotifications` (`UNUserNotificationCenter`) |
 | Autostart | `app.setLoginItemSettings` | `SMAppService.mainApp.register()` (ServiceManagement) |
@@ -107,7 +107,7 @@ Zwei Funktionen pro Quelle, in dieser Reihenfolge geprüft: YouTube, Spotify, Ti
 | TikTok | `tiktok.com`, `www.`, `m.`, `vm.`, `vt.` | `/@name/video/123`, `/v/123`, `vm./vt.tiktok.com/CODE`, `/t/CODE` |
 | Instagram | `instagram.com`, `www.`, `m.`, `instagr.am` | `/(user/)?(reel\|reels\|p\|tv)/CODE`, nicht `audio` |
 
-Für die Link-Erkennung gibt es heute Tests (`test/links.test.js`). Die Fälle dort eignen sich direkt als XCTest-/Swift-Testing-Fälle.
+Für die Link-Erkennung gibt es heute Tests (`test/links.test.mts`). Die Fälle dort eignen sich direkt als XCTest-/Swift-Testing-Fälle.
 
 ### 4.2 Zwischenablage-Überwachung
 
@@ -236,7 +236,7 @@ Dateinamen bereinigen: `\ / : * ? " < > |` und Steuerzeichen entfernen, Leerzeic
 
 Ablage: `~/Library/Application Support/Klipp/bin/`.
 
-**ffmpeg:** Zuerst ein vorhandenes suchen (`which ffmpeg`, `/opt/homebrew/bin/ffmpeg`, `/usr/local/bin/ffmpeg`, `/opt/local/bin/ffmpeg`, dann die eigene Kopie). Gilt, wenn `ffmpeg -version` antwortet. Sonst laden von `https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-<arm64|x64>.gz`, entpacken (gzip), **SHA-256 prüfen** (Werte in `src/main/binaries.js`), `chmod 755`.
+**ffmpeg:** Zuerst ein vorhandenes suchen (`which ffmpeg`, `/opt/homebrew/bin/ffmpeg`, `/usr/local/bin/ffmpeg`, `/opt/local/bin/ffmpeg`, dann die eigene Kopie). Gilt, wenn `ffmpeg -version` antwortet. Sonst laden von `https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-<arm64|x64>.gz`, entpacken (gzip), **SHA-256 prüfen** (Werte in `src/main/binaries.ts`), `chmod 755`.
 
 **yt-dlp:** Eigene Kopie bevorzugen. Fehlt sie, laden von `https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos` (Universal Binary). Notfalls `which yt-dlp`. Gilt, wenn `--version` eine Version `JJJJ.MM.TT` liefert.
 

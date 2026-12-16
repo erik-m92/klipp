@@ -3,24 +3,28 @@
   "productName": "Klipp",
   "version": "1.1.0",
   "description": "Downloader for Mac and Windows: YouTube, Spotify, TikTok and Instagram Reels as MP4 or MP3, with clipboard detection and a popup.",
-  "main": "src/main/main.js",
+  "main": "out/main/main.js",
   "author": "Erik Michel",
   "license": "MIT",
   "private": true,
   "scripts": {
-    "dev": "node scripts/dev.js",
-    "build": "vite build",
-    "test": "node --test test/",
-    "start": "vite build && electron .",
-    "icons": "node scripts/make-icons.js",
-    "dist": "vite build && electron-builder --mac --win",
-    "dist:mac": "vite build && electron-builder --mac",
-    "dist:win": "vite build && electron-builder --win",
-    "dist:dir": "vite build && electron-builder --dir"
+    "dev": "tsc -p tsconfig.main.json && node scripts/dev.mts",
+    "build": "tsc -p tsconfig.main.json && vite build",
+    "typecheck": "tsc -p tsconfig.main.json && tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.main.json && node --test test/",
+    "start": "npm run build && electron .",
+    "icons": "node scripts/make-icons.mts",
+    "dist": "npm run build && electron-builder --mac --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:dir": "npm run build && electron-builder --dir"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "electron": "45.1.0",
     "electron-builder": "26.18.0",
@@ -28,6 +32,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }
 }

@@ -5,10 +5,10 @@ directories:
   output: dist
   buildResources: build
 files:
-  - src/main/**/*
-  - src/preload/**/*
-  - src/assets/**/*
+  - out/main/**/*.js
+  - out/preload/**/*.js
   - out/renderer/**/*
+  - src/assets/**/*
   - package.json
 asar: true
 electronFuses:

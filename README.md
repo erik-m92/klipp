@@ -252,7 +252,7 @@ npm run icons
 
 ### Automated end-to-end run
 
-Klipp has test hooks that are only active when certain environment variables are set (see `src/main/devhooks.js`). They let you drive the app without clicking:
+Klipp has test hooks that are only active when certain environment variables are set (see `src/main/devhooks.ts`). They let you drive the app without clicking:
 
 | Variable | Effect |
 |---|---|
@@ -289,18 +289,19 @@ No signing certificate is configured: the macOS app is ad-hoc signed and not not
 
 ```
 src/main/        main process (windows, tray, IPC)
-  main.js        entry point
-  settings.js    settings (JSON in the user data folder)
-  binaries.js    downloads and checks yt-dlp and ffmpeg
-  downloader.js  queue, runs yt-dlp, parses the progress
-  clipboard.js   clipboard watcher (polling)
-  popup.js       the popup window in the bottom-left corner
-  youtube.js     YouTube URL detection, oEmbed for title and thumbnail
-  spotify.js     Spotify URL detection, metadata via the embed page (no API key)
-  social.js      TikTok and Instagram URL detection, info via yt-dlp
-  links.js       shared link detection
-  pages.js       loads the UI (Vite server or build)
-  devhooks.js    test hooks (only active with environment variables)
+  main.ts        entry point
+  settings.ts    settings (JSON in the user data folder)
+  binaries.ts    downloads and checks yt-dlp and ffmpeg
+  downloader.ts  queue, runs yt-dlp, parses the progress
+  clipboard.ts   clipboard watcher (polling)
+  popup.ts       the popup window in the bottom-left corner
+  youtube.ts     YouTube URL detection, oEmbed for title and thumbnail
+  spotify.ts     Spotify URL detection, metadata via the embed page (no API key)
+  social.ts      TikTok and Instagram URL detection, info via yt-dlp
+  links.ts       shared link detection
+  pages.ts       loads the UI (Vite server or build)
+  devhooks.ts    test hooks (only active with environment variables)
+  types.ts       shared data types
 src/preload/     bridges between main and renderer process
 src/renderer/    UI in React
   index.html, popup.html   entry pages for Vite
@@ -308,12 +309,13 @@ src/renderer/    UI in React
   popup/         the popup
   shared/        theme, UI building blocks and helpers
 src/assets/      tray icons
-out/renderer/    built UI (created by `npm run build`)
+out/             compiled main process, preloads and UI (created by `npm run build`)
 build/           app icon for electron-builder
 branding/        source SVGs for app and tray icon
 scripts/         dev launcher and icon generator
 test/            unit tests
-vite.config.mjs  Vite configuration
+vite.config.ts   Vite configuration
+tsconfig*.json   TypeScript configuration (renderer / main process)
 ```
 
 A detailed feature description in German is available in [FUNKTIONEN.md](FUNKTIONEN.md).
