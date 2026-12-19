@@ -277,13 +277,35 @@ npm run dist:mac    # DMG + ZIP for Apple Silicon and Intel
 npm run dist:win    # NSIS installer + portable EXE for Windows x64
 npm run dist        # both
 npm run dist:dir    # unpacked app only, for a quick check
+npm run release     # like dist, plus notarization of the macOS app (for publishing)
 ```
 
 The results land in `dist/`. The Windows build also works on a Mac. Packaging is configured in `electron-builder.yml`.
 
 The full release checklist (in German) is in [RELEASE.md](RELEASE.md).
 
-No signing certificate is configured: the macOS app is ad-hoc signed and not notarized, the Windows executables are unsigned. That is why the warnings described under [Download and install](#download-and-install) appear.
+### macOS signing and notarization
+
+Every macOS build is signed with the Developer ID certificate and uses the Hardened Runtime (entitlements in `build/entitlements.mac.plist`). The `dist*` commands only sign, so test builds stay fast. `npm run release` also sets `APPLE_KEYCHAIN_PROFILE=klippchest`, which makes electron-builder notarize and staple the app (a few minutes per architecture). It never publishes anything.
+
+Both must be in the login keychain of the build Mac. No credentials are stored in the repo:
+
+- the certificate `Developer ID Application: Erik Michel (92MFC3R22K)`, check with `security find-identity -v -p codesigning`
+- the notarytool profile `klippchest`, check with `xcrun notarytool history --keychain-profile klippchest` (create once with `xcrun notarytool store-credentials klippchest`)
+
+Check a finished release build with:
+
+```bash
+codesign --verify --deep --strict dist/mac-arm64/Klipp.app
+```
+
+```bash
+spctl -a -vv dist/mac-arm64/Klipp.app
+```
+
+The second command must report `accepted` and `source=Notarized Developer ID`.
+
+The Windows executables are unsigned.
 
 ## Project structure
 

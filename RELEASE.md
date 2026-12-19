@@ -69,10 +69,23 @@ git pull
 ## 4. Installer bauen
 
 ```bash
-npm run dist
+npm run release
 ```
 
-Baut für Mac und Windows, dauert ein paar Minuten und geht komplett auf dem Mac. Nur Mac: `npm run dist:mac`, nur Windows: `npm run dist:win`.
+Baut für Mac und Windows und geht komplett auf dem Mac. Die Mac-App wird mit der Developer ID signiert und bei Apple notarisiert, das dauert pro Architektur ein paar Minuten. Hochgeladen zu GitHub wird dabei nichts.
+
+Dafür muss im Schlüsselbund liegen (Zugangsdaten stehen nirgends im Projekt):
+
+- das Zertifikat „Developer ID Application: Erik Michel (92MFC3R22K)“, prüfen mit `security find-identity -v -p codesigning`
+- das notarytool-Profil „klippchest“, prüfen mit `xcrun notarytool history --keychain-profile klippchest`
+
+Für Test-Builds ohne Notarisierung (nur signiert, schneller): `npm run dist`, nur Mac `npm run dist:mac`, nur Windows `npm run dist:win`. Diese nicht veröffentlichen.
+
+Vor dem Hochladen prüfen, die Antwort muss `accepted` und `source=Notarized Developer ID` enthalten:
+
+```bash
+spctl -a -vv dist/mac-arm64/Klipp.app
+```
 
 Die Ergebnisse liegen in `dist/`. Zum Hochladen brauchst du nur diese vier:
 
