@@ -1,7 +1,7 @@
 {
   "name": "klipp",
   "productName": "Klipp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Downloader for Mac and Windows: YouTube, Spotify, TikTok and Instagram Reels as MP4 or MP3, with clipboard detection and a popup.",
   "main": "out/main/main.js",
   "author": "Erik Michel",
@@ -17,7 +17,8 @@
     "dist": "npm run build && electron-builder --mac --win",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:dir": "npm run build && electron-builder --dir"
+    "dist:dir": "npm run build && electron-builder --dir",
+    "release": "APPLE_KEYCHAIN_PROFILE=klippchest npm run dist -- --publish never"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.1",
