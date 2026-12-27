@@ -13,12 +13,13 @@
     "typecheck": "tsc -p tsconfig.main.json && tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.main.json && node --test test/",
     "start": "npm run build && electron .",
-    "icons": "node scripts/make-icons.mts",
+    "icons": "electron scripts/make-icons.mts",
     "dist": "npm run build && electron-builder --mac --win",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
     "dist:dir": "npm run build && electron-builder --dir",
-    "release": "APPLE_KEYCHAIN_PROFILE=klippchest npm run dist -- --publish never"
+    "release": "APPLE_KEYCHAIN_PROFILE=klippchest npm run dist -- --publish never && npm run release:upload",
+    "release:upload": "gh release create v$npm_package_version dist/Klipp-$npm_package_version-*.dmg dist/Klipp-$npm_package_version-*.exe --repo erik-m92/klipp-release --target main --title \"Klipp $npm_package_version\" --notes \"\" --draft"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.1",

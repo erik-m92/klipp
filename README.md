@@ -27,7 +27,7 @@ Built with **Electron + React**. Downloading and converting is done by [yt-dlp](
 
 ## Download and install
 
-Get the latest build from the [Releases page](https://github.com/erik-m92/klipp/releases).
+Get the latest build from the [Releases page](https://github.com/erik-m92/klipp-release/releases).
 
 | File | For |
 |---|---|
@@ -244,7 +244,7 @@ npm start       # builds the UI and starts Electron without the dev server
 npm test        # unit tests for link detection (plain Node, no Electron needed)
 ```
 
-Regenerate the icons from the SVGs in `branding/` (uses `qlmanage` on macOS, otherwise `rsvg-convert` or ImageMagick):
+Regenerate the icons from the SVGs in `branding/` (rendered by Electron):
 
 ```bash
 npm run icons
@@ -277,7 +277,7 @@ npm run dist:mac    # DMG + ZIP for Apple Silicon and Intel
 npm run dist:win    # NSIS installer + portable EXE for Windows x64
 npm run dist        # both
 npm run dist:dir    # unpacked app only, for a quick check
-npm run release     # like dist, plus notarization of the macOS app (for publishing)
+npm run release     # like dist, plus notarization of the macOS app and upload as a draft release
 ```
 
 The results land in `dist/`. The Windows build also works on a Mac. Packaging is configured in `electron-builder.yml`.
@@ -286,7 +286,7 @@ The full release checklist (in German) is in [RELEASE.md](RELEASE.md).
 
 ### macOS signing and notarization
 
-Every macOS build is signed with the Developer ID certificate and uses the Hardened Runtime (entitlements in `build/entitlements.mac.plist`). The `dist*` commands only sign, so test builds stay fast. `npm run release` also sets `APPLE_KEYCHAIN_PROFILE=klippchest`, which makes electron-builder notarize and staple the app (a few minutes per architecture). It never publishes anything.
+Every macOS build is signed with the Developer ID certificate and uses the Hardened Runtime (entitlements in `build/entitlements.mac.plist`). The `dist*` commands only sign, so test builds stay fast. `npm run release` also sets `APPLE_KEYCHAIN_PROFILE=klippchest`, which makes electron-builder notarize and staple the app (a few minutes per architecture). It then uploads the four installers as a draft release to [klipp-release](https://github.com/erik-m92/klipp-release/releases) with the `gh` CLI; the draft stays private until you publish it.
 
 Both must be in the login keychain of the build Mac. No credentials are stored in the repo:
 
@@ -332,7 +332,7 @@ src/renderer/    UI in React
   shared/        theme, UI building blocks and helpers
 src/assets/      tray icons
 out/             compiled main process, preloads and UI (created by `npm run build`)
-build/           app icon for electron-builder
+build/           app icons (macOS, Windows) for electron-builder
 branding/        source SVGs for app and tray icon
 scripts/         dev launcher and icon generator
 test/            unit tests

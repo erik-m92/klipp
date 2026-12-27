@@ -9,7 +9,7 @@ Two desktop apps for **macOS and Windows** that work hand in hand for video crea
 |---|---|---|
 | **What it is** | Downloader with clipboard detection | Media library for video editors |
 | **Platforms** | macOS (Apple Silicon + Intel), Windows 64-bit | macOS, Windows |
-| **Download** | [Releases](https://github.com/erik-m92/klipp/releases) | [Releases](https://github.com/erik-m92/klippchest-releases/releases) |
+| **Download** | [Releases](https://github.com/erik-m92/klipp-release/releases) | [Releases](https://github.com/erik-m92/klippchest-releases/releases) |
 
 ---
 
