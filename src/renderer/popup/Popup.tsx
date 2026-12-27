@@ -86,7 +86,7 @@ export default function Popup() {
     const offs = [
       api.onShow(({ offer, defaultFormat }) => {
         setView({ mode: 'offer', offer, defaultFormat });
-        requestAnimationFrame(() => setShown(true));
+        setShown(true); // kein requestAnimationFrame: das ruht, solange das Fenster als verdeckt gilt
       }),
       api.onUpdate(({ offer }) => setView(v => (v.offer && v.offer.offerId === offer.offerId && (v.mode === 'offer' || v.mode === 'busy')
         ? { ...v, offer, mode: offer.error ? 'error' : v.mode, text: offer.error }

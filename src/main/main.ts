@@ -6,6 +6,7 @@ import { Binaries } from './binaries';
 import { Downloader, type AddRequest } from './downloader';
 import { ClipboardWatcher } from './clipboard';
 import { PopupManager } from './popup';
+import { openDir, openFile, showInFolder } from './files';
 import { fetchInfo, thumbnailFor } from './youtube';
 import { parseLink, extractLink } from './links';
 import * as spotify from './spotify';
@@ -141,7 +142,7 @@ function boot(): void {
       { label: 'Open Klipp', click: showMainWindow },
       { type: 'separator' },
       { label: 'Watch clipboard', type: 'checkbox', checked: s.clipboardWatch, click: (mi) => settings.set({ clipboardWatch: mi.checked }) },
-      { label: 'Open download folder', click: () => shell.openPath(settings.get().downloadDir) },
+      { label: 'Open download folder', click: () => openDir(settings.get().downloadDir) },
       { type: 'separator' },
       { label: 'Quit', click: () => { isQuitting = true; app.quit(); } },
     ]);
@@ -246,9 +247,9 @@ function boot(): void {
 
     ipcMain.handle('clipboard:read', () => clipboard.readText());
 
-    ipcMain.handle('shell:openPath', (_e, p: string) => (p ? shell.openPath(p) : ''));
-    ipcMain.handle('shell:showInFolder', (_e, p: string) => { if (p) shell.showItemInFolder(p); });
-    ipcMain.handle('shell:openDownloadDir', () => shell.openPath(settings.get().downloadDir));
+    ipcMain.handle('shell:openPath', (_e, p: string) => openFile(p, settings.get().downloadDir));
+    ipcMain.handle('shell:showInFolder', (_e, p: string) => showInFolder(p, settings.get().downloadDir));
+    ipcMain.handle('shell:openDownloadDir', () => openDir(settings.get().downloadDir));
 
     ipcMain.handle('app:info', () => ({ version: app.getVersion(), platform: process.platform, userData: app.getPath('userData') }));
 
@@ -287,7 +288,7 @@ function boot(): void {
     downloader.on('done', (item: PublicItem) => {
       if (!settings.get().notifyOnDone) return;
       if (mainWindow && mainWindow.isVisible() && mainWindow.isFocused()) return;
-      notify('Download complete', item.title, () => { if (item.filePath) shell.showItemInFolder(item.filePath); });
+      notify('Download complete', item.title, () => showInFolder(item.filePath, settings.get().downloadDir));
     });
     downloader.on('failed', (item: PublicItem) => {
       if (!settings.get().notifyOnDone) return;
