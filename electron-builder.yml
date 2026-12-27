@@ -40,7 +40,7 @@ dmg:
     - { x: 410, y: 200, type: link, path: /Applications }
 
 win:
-  icon: build/icon.png
+  icon: build/icon-win.png
   target:
     - target: nsis
       arch: [x64]

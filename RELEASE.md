@@ -72,7 +72,7 @@ git pull
 npm run release
 ```
 
-Baut für Mac und Windows und geht komplett auf dem Mac. Die Mac-App wird mit der Developer ID signiert und bei Apple notarisiert, das dauert pro Architektur ein paar Minuten. Hochgeladen zu GitHub wird dabei nichts.
+Baut für Mac und Windows und geht komplett auf dem Mac. Die Mac-App wird mit der Developer ID signiert und bei Apple notarisiert, das dauert pro Architektur ein paar Minuten. Danach lädt der Befehl die vier Installer als Entwurf ins Repo `klipp-release` hoch (Schritt 5). Schlägt der Build fehl, wird nichts hochgeladen.
 
 Dafür muss im Schlüsselbund liegen (Zugangsdaten stehen nirgends im Projekt):
 
@@ -81,13 +81,13 @@ Dafür muss im Schlüsselbund liegen (Zugangsdaten stehen nirgends im Projekt):
 
 Für Test-Builds ohne Notarisierung (nur signiert, schneller): `npm run dist`, nur Mac `npm run dist:mac`, nur Windows `npm run dist:win`. Diese nicht veröffentlichen.
 
-Vor dem Hochladen prüfen, die Antwort muss `accepted` und `source=Notarized Developer ID` enthalten:
+Vor dem Veröffentlichen prüfen, die Antwort muss `accepted` und `source=Notarized Developer ID` enthalten:
 
 ```bash
 spctl -a -vv dist/mac-arm64/Klipp.app
 ```
 
-Die Ergebnisse liegen in `dist/`. Zum Hochladen brauchst du nur diese vier:
+Die Ergebnisse liegen in `dist/`. Hochgeladen werden nur diese vier:
 
 | Datei | Für |
 |---|---|
@@ -96,19 +96,27 @@ Die Ergebnisse liegen in `dist/`. Zum Hochladen brauchst du nur diese vier:
 | `Klipp-1.2.0-win-x64-setup.exe` | Windows, Installer |
 | `Klipp-1.2.0-win-x64-portable.exe` | Windows, ohne Installation |
 
-`.zip`, `.blockmap` und `.yml` bleiben liegen. Öffne die DMG vor dem Hochladen einmal und starte die App. Der ganze Ordner `dist/` darf jederzeit gelöscht werden, er entsteht beim Bauen neu.
+`.zip`, `.blockmap` und `.yml` bleiben liegen. Öffne die DMG vor dem Veröffentlichen einmal und starte die App. Der ganze Ordner `dist/` darf jederzeit gelöscht werden, er entsteht beim Bauen neu.
 
 ## 5. Auf GitHub veröffentlichen
 
+Die Releases liegen im eigenen Repo [klipp-release](https://github.com/erik-m92/klipp-release), nicht im Code-Repo. `npm run release` hat dort nach dem Bauen schon einen Entwurf `v1.2.0` mit den vier Dateien angelegt, den nur du siehst. Die Versionsnummer kommt aus `package.json`.
+
+Zum Veröffentlichen auf GitHub im Repo `klipp-release` unter **Releases** den Entwurf öffnen, kurz eintragen, was neu ist, und **Publish release** klicken. Oder im Terminal:
+
 ```bash
-gh release create v1.2.0 dist/Klipp-1.2.0-*.dmg dist/Klipp-1.2.0-*.exe --target main --title "Klipp 1.2.0" --generate-notes
+gh release edit v1.2.0 --repo erik-m92/klipp-release --draft=false --notes "Kurz sagen, was neu ist"
 ```
 
-Das legt den Tag `v1.2.0` an, lädt die vier Dateien hoch und veröffentlicht sofort. Mit `--draft` am Ende entsteht erst ein Entwurf, den nur du siehst.
+Nur hochladen, ohne neu zu bauen (die Installer der aktuellen Version liegen schon in `dist/`):
 
-Ohne Terminal: auf GitHub **Releases → Draft a new release**, Tag `v1.2.0` eingeben, Ziel `main`, die vier Dateien hineinziehen, **Publish release**.
+```bash
+npm run release:upload
+```
 
-Klipp aktualisiert sich nicht selbst. Nutzer laden neue Versionen von der [Releases-Seite](https://github.com/erik-m92/klipp/releases).
+Gibt es das Release `v1.2.0` schon, bricht der Upload ab und überschreibt nichts.
+
+Klipp aktualisiert sich nicht selbst. Nutzer laden neue Versionen von der [Releases-Seite](https://github.com/erik-m92/klipp-release/releases).
 
 ## Wo was liegt
 

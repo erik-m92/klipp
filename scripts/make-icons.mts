@@ -1,38 +1,40 @@
-// Erzeugt die App- und Tray-Icons aus SVG. Unter macOS wird qlmanage genutzt,
-// sonst rsvg-convert oder ImageMagick, falls vorhanden.
+// Erzeugt die App- und Tray-Icons aus branding/*.svg: npm run icons.
+// Electron rendert die SVGs, weil qlmanage den transparenten Hintergrund weiß füllt.
+import { app, BrowserWindow } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
-import { execFileSync } from 'node:child_process';
 
 const root = path.join(import.meta.dirname, '..');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'klipp-icons-'));
+const read = (name: string): string => fs.readFileSync(path.join(root, 'branding', name), 'utf8');
 
-// Vorlagen aus branding/; die Tray-Glyphe ist schwarz und wird umgefärbt
-const appIcon = fs.readFileSync(path.join(root, 'branding/klipp-icon.svg'), 'utf8');
-const trayGlyph = (color: string): string => fs.readFileSync(path.join(root, 'branding/klipp-tray.svg'), 'utf8').replaceAll('#000000', color);
+const macIcon = read('klipp-icon.svg'); // mit Rand nach Apples Raster
+const winIcon = read('klipp-icon-win.svg'); // füllt die Fläche
+const tray = read('klipp-tray.svg'); // schwarz; macOS färbt „Template“ selbst um, für Windows weiß
 
-function render(svg: string, size: number, out: string): void {
-  const svgFile = path.join(tmp, path.basename(out, '.png') + '.svg');
-  fs.writeFileSync(svgFile, svg);
-  if (process.platform === 'darwin') {
-    execFileSync('qlmanage', ['-t', '-s', String(size), '-o', tmp, svgFile], { stdio: 'ignore' });
-    const produced = path.join(tmp, path.basename(svgFile) + '.png');
-    fs.copyFileSync(produced, out);
-    return;
+const icons = [
+  { file: 'build/icon.png', size: 1024, svg: macIcon },
+  { file: 'build/icon-win.png', size: 1024, svg: winIcon },
+  { file: 'src/assets/icon.png', size: 256, svg: winIcon },
+  { file: 'src/assets/trayTemplate.png', size: 16, svg: tray },
+  { file: 'src/assets/trayTemplate@2x.png', size: 32, svg: tray },
+  { file: 'src/assets/tray-win.png', size: 32, svg: tray.replaceAll('#000000', '#ffffff') },
+];
+
+// Kein await auf oberster Ebene: Das hielte Electron vor „ready“ an.
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ show: false, transparent: true, frame: false, webPreferences: { offscreen: true } });
+  for (const { file, size, svg } of icons) {
+    win.setContentSize(size, size);
+    const src = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+    const html = `<body style="margin:0;background:transparent;overflow:hidden"><img src="${src}" style="display:block;width:${size}px;height:${size}px"></body>`;
+    await win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+    await new Promise(r => setTimeout(r, 300));
+    const image = (await win.webContents.capturePage()).resize({ width: size, height: size, quality: 'best' });
+    fs.writeFileSync(path.join(root, file), image.toPNG());
+    console.log(file, image.getSize());
   }
-  try {
-    execFileSync('rsvg-convert', ['-w', String(size), '-h', String(size), '-o', out, svgFile], { stdio: 'ignore' });
-    return;
-  } catch {}
-  execFileSync('magick', ['-background', 'none', '-density', '300', svgFile, '-resize', `${size}x${size}`, out], { stdio: 'ignore' });
-}
-
-fs.mkdirSync(path.join(root, 'build'), { recursive: true });
-fs.mkdirSync(path.join(root, 'src/assets'), { recursive: true });
-render(appIcon, 1024, path.join(root, 'build/icon.png'));
-render(appIcon, 256, path.join(root, 'src/assets/icon.png'));
-render(trayGlyph('#000000'), 16, path.join(root, 'src/assets/trayTemplate.png'));
-render(trayGlyph('#000000'), 32, path.join(root, 'src/assets/trayTemplate@2x.png'));
-render(trayGlyph('#ffffff'), 32, path.join(root, 'src/assets/tray-win.png'));
-console.log('Icons erzeugt in build/ und src/assets/');
+  app.quit();
+}).catch((err: unknown) => {
+  console.error(err);
+  app.exit(1);
+});
