@@ -106,6 +106,11 @@ export interface BinariesStatus {
   error: string | null;
 }
 
+export interface UpdateStatus {
+  version: string;
+  portable: boolean;
+}
+
 export interface AppInfo {
   version: string;
   platform: string;

@@ -19,7 +19,7 @@
     "dist:win": "npm run build && electron-builder --win",
     "dist:dir": "npm run build && electron-builder --dir",
     "release": "APPLE_KEYCHAIN_PROFILE=klippchest npm run dist -- --publish never && npm run release:upload",
-    "release:upload": "gh release create v$npm_package_version dist/Klipp-$npm_package_version-*.dmg dist/Klipp-$npm_package_version-*.exe --repo erik-m92/klipp-release --target main --title \"Klipp $npm_package_version\" --notes \"\" --draft"
+    "release:upload": "grep -qx \"version: $npm_package_version\" dist/latest.yml && grep -qx \"version: $npm_package_version\" dist/latest-mac.yml && gh release create v$npm_package_version dist/Klipp-$npm_package_version-* dist/latest.yml dist/latest-mac.yml --repo erik-m92/klipp-release --target main --title \"Klipp $npm_package_version\" --notes \"\" --draft"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -36,5 +36,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

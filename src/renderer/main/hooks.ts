@@ -1,5 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import type { AppInfo, BinariesStatus, QueueItem, Settings } from '../shared/types';
+import type { AppInfo, BinariesStatus, QueueItem, Settings, UpdateStatus } from '../shared/types';
 
 export type UpdateSettings = (patch: Partial<Settings>) => Promise<void>;
 export type SetSettings = Dispatch<SetStateAction<Settings | null>>;
@@ -29,6 +29,15 @@ export function useBinaries(): BinariesStatus | null {
   useEffect(() => {
     window.api.binaries.status().then(setStatus);
     return window.api.binaries.onStatus(setStatus);
+  }, []);
+  return status;
+}
+
+export function useUpdate(): UpdateStatus | null {
+  const [status, setStatus] = useState<UpdateStatus | null>(null);
+  useEffect(() => {
+    window.api.update.status().then(setStatus);
+    return window.api.update.onStatus(setStatus);
   }, []);
   return status;
 }

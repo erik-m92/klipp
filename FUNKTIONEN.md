@@ -178,6 +178,7 @@ Alle Einstellungen werden sofort gespeichert und bleiben nach einem Neustart erh
 - Das Menü dort bietet: Fenster öffnen, Zwischenablage-Überwachung umschalten, Download-Ordner öffnen, Beenden.
 - Die App startet nur einmal. Ein zweiter Start holt das vorhandene Fenster nach vorn.
 - Ist „Keep running in background“ aus, beendet das Schließen des Fensters die App.
+- Neue Versionen lädt Klipp selbst und installiert sie beim Beenden oder per Knopf in der Seitenleiste. Die portable EXE weist nur auf die neue Version hin.
 
 ## 10. Hilfsprogramme
 

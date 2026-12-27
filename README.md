@@ -47,6 +47,13 @@ The builds are **not code-signed**, so both systems warn on first launch:
 
 On first launch Klipp downloads yt-dlp (and ffmpeg, if none is installed). This needs an internet connection and takes a moment.
 
+### Updates
+
+Klipp checks for a new version on launch and every six hours. It downloads the update in the background, shows a notification and a **Restart to update** button in the sidebar, and installs it when you click the button or the next time you quit Klipp.
+
+- The **portable EXE** cannot replace itself. It only tells you about the new version and links to the download.
+- Klipp 1.1.2 and older do not have this feature. Update once by hand from the [Releases page](https://github.com/erik-m92/klipp-release/releases).
+
 ## Supported sources
 
 | Source | What is recognized | MP4 | MP3 |
@@ -286,7 +293,7 @@ The full release checklist (in German) is in [RELEASE.md](RELEASE.md).
 
 ### macOS signing and notarization
 
-Every macOS build is signed with the Developer ID certificate and uses the Hardened Runtime (entitlements in `build/entitlements.mac.plist`). The `dist*` commands only sign, so test builds stay fast. `npm run release` also sets `APPLE_KEYCHAIN_PROFILE=klippchest`, which makes electron-builder notarize and staple the app (a few minutes per architecture). It then uploads the four installers as a draft release to [klipp-release](https://github.com/erik-m92/klipp-release/releases) with the `gh` CLI; the draft stays private until you publish it.
+Every macOS build is signed with the Developer ID certificate and uses the Hardened Runtime (entitlements in `build/entitlements.mac.plist`). The `dist*` commands only sign, so test builds stay fast. `npm run release` also sets `APPLE_KEYCHAIN_PROFILE=klippchest`, which makes electron-builder notarize and staple the app (a few minutes per architecture). It then uploads the four installers and the files for the automatic updates (`latest.yml`, `latest-mac.yml`, the macOS ZIPs and the blockmaps) as a draft release to [klipp-release](https://github.com/erik-m92/klipp-release/releases) with the `gh` CLI; the draft stays private until you publish it.
 
 Both must be in the login keychain of the build Mac. No credentials are stored in the repo:
 
@@ -317,6 +324,7 @@ src/main/        main process (windows, tray, IPC)
   downloader.ts  queue, runs yt-dlp, parses the progress
   clipboard.ts   clipboard watcher (polling)
   popup.ts       the popup window in the bottom-left corner
+  updater.ts     automatic updates (electron-updater)
   youtube.ts     YouTube URL detection, oEmbed for title and thumbnail
   spotify.ts     Spotify URL detection, metadata via the embed page (no API key)
   social.ts      TikTok and Instagram URL detection, info via yt-dlp
