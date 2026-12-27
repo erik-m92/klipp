@@ -34,7 +34,7 @@ interface Api {
     readText(): Promise<string>;
   };
   shell: {
-    openPath(p: string): Promise<string>;
+    openPath(p: string): Promise<void>;
     showInFolder(p: string): Promise<void>;
     openDownloadDir(): Promise<string>;
   };

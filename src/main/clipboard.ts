@@ -4,6 +4,8 @@ import { parseLink } from './links';
 
 // Electron hat kein Clipboard-Event, also wird regelmaessig gelesen (wie bei Arroxy).
 // clipboard.readText() liefert in aktuellen Electron-Versionen ein Promise.
+const READ_TIMEOUT_MS = 3000;
+
 export class ClipboardWatcher extends EventEmitter {
   intervalMs: number;
   timer: NodeJS.Timeout | null = null;
@@ -43,12 +45,19 @@ export class ClipboardWatcher extends EventEmitter {
     this.timer = null;
   }
 
-  async read(): Promise<string> {
+  // null = nicht lesbar (z. B. haelt ein anderes Programm die Zwischenablage). Die Frist verhindert,
+  // dass ein haengender Zugriff die Erkennung dauerhaft blockiert.
+  async read(): Promise<string | null> {
+    let timer: NodeJS.Timeout | undefined;
     try {
-      const value: unknown = await clipboard.readText();
-      return typeof value === 'string' ? value : '';
+      return await Promise.race([
+        clipboard.readText(),
+        new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), READ_TIMEOUT_MS); }),
+      ]);
     } catch {
-      return '';
+      return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -59,7 +68,7 @@ export class ClipboardWatcher extends EventEmitter {
     const text = await this.read();
     this.reading = false;
     if (generation !== this.generation) return;
-    if (text === this.lastText) return;
+    if (text === null || text === this.lastText) return;
     this.lastText = text;
     if (!text || text.length > 2000) return;
     const link = parseLink(text);

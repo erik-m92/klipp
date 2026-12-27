@@ -5,6 +5,7 @@ import { fetchInfo, thumbnailFor } from './youtube';
 import * as spotify from './spotify';
 import * as social from './social';
 import { loadPage } from './pages';
+import { openFile, showInFolder } from './files';
 import type { Settings } from './settings';
 import type { Downloader } from './downloader';
 import type { Binaries } from './binaries';
@@ -217,6 +218,7 @@ export class PopupManager {
     this.jobId = null;
     if (!this.visible) return;
     this.visible = false;
+    this.hovering = false; // verschwindet das Fenster unter der Maus, kommt kein mouseleave
     this.send('popup:hide');
     setTimeout(() => {
       if (this.win && !this.win.isDestroyed() && !this.visible) this.win.hide();
@@ -293,12 +295,11 @@ export class PopupManager {
     const item = this.jobId ? this.downloader.find(this.jobId) : null;
     switch (name) {
       case 'showInFolder':
-        if (item && item.filePath) shell.showItemInFolder(item.filePath);
-        else shell.openPath(this.settings.get().downloadDir);
+        void showInFolder(item && item.filePath, this.settings.get().downloadDir);
         this.hide();
         break;
       case 'open':
-        if (item && item.filePath) shell.openPath(item.filePath);
+        void openFile(item && item.filePath, this.settings.get().downloadDir);
         this.hide();
         break;
       case 'cancel':

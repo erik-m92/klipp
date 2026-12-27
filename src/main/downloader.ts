@@ -330,6 +330,8 @@ export class Downloader extends EventEmitter {
 
   baseArgs(bins: BinStatus): string[] {
     const args = [
+      // Das fertige yt-dlp ignoriert PYTHONIOENCODING; ohne das fehlen unter Windows Sonderzeichen im Dateipfad.
+      '--encoding', 'utf-8',
       '--no-colors', '--newline', '--progress', '--no-simulate', '--no-mtime',
       '--no-js-runtimes', '--js-runtimes', `node:${process.execPath}`,
       '--progress-template', 'download:[P]%(progress._percent_str)s|%(progress._downloaded_bytes_str|)s|%(progress._total_bytes_str|)s|%(progress._total_bytes_estimate_str|)s|%(progress._speed_str|)s|%(progress._eta_str|)s',
