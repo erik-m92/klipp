@@ -1,7 +1,7 @@
 {
   "name": "klipp",
   "productName": "Klipp",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Downloader for Mac and Windows: YouTube, Spotify, TikTok and Instagram Reels as MP4 or MP3, with clipboard detection and a popup.",
   "main": "out/main/main.js",
   "author": "Erik Michel",
