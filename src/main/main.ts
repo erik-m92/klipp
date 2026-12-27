@@ -6,13 +6,14 @@ import { Binaries } from './binaries';
 import { Downloader, type AddRequest } from './downloader';
 import { ClipboardWatcher } from './clipboard';
 import { PopupManager } from './popup';
+import { Updater } from './updater';
 import { openDir, openFile, showInFolder } from './files';
 import { fetchInfo, thumbnailFor } from './youtube';
 import { parseLink, extractLink } from './links';
 import * as spotify from './spotify';
 import * as social from './social';
 import { loadPage } from './pages';
-import type { Format, Link, PublicItem, SettingsData, SpotifyEntity } from './types';
+import type { Format, Link, PublicItem, SettingsData, SpotifyEntity, UpdateStatus } from './types';
 
 // Was das Hauptfenster per queue:add schickt.
 interface QueueAddRequest extends Omit<AddRequest, 'source' | 'spotify' | 'kind'> {
@@ -54,7 +55,7 @@ function boot(): void {
   const startHidden = process.argv.includes('--hidden') || (IS_MAC && (app.getLoginItemSettings() as { wasOpenedAsHidden?: boolean }).wasOpenedAsHidden);
 
   // Werden in whenReady() angelegt, bevor irgendein Handler laeuft.
-  let settings!: Settings, binaries!: Binaries, downloader!: Downloader, watcher!: ClipboardWatcher, popup!: PopupManager;
+  let settings!: Settings, binaries!: Binaries, downloader!: Downloader, watcher!: ClipboardWatcher, popup!: PopupManager, updater!: Updater;
   let mainWindow: BrowserWindow | null = null;
   let tray: Tray | null = null;
   let isQuitting = false;
@@ -245,6 +246,13 @@ function boot(): void {
     ipcMain.handle('binaries:ensure', () => binaries.ensure());
     ipcMain.handle('binaries:update', () => binaries.updateYtDlp());
 
+    ipcMain.handle('update:status', () => updater.status);
+    ipcMain.handle('update:install', () => {
+      // Der Mac schliesst beim Update erst die Fenster; ohne das Flag wuerde der close-Handler sie nur verstecken.
+      if (!updater.portable) isQuitting = true;
+      updater.install();
+    });
+
     ipcMain.handle('clipboard:read', () => clipboard.readText());
 
     ipcMain.handle('shell:openPath', (_e, p: string) => openFile(p, settings.get().downloadDir));
@@ -277,6 +285,7 @@ function boot(): void {
     downloader = new Downloader({ settings, binaries });
     watcher = new ClipboardWatcher(700);
     popup = new PopupManager({ settings, downloader, binaries, showMainWindow });
+    updater = new Updater();
 
     registerIpc();
     createMainWindow();
@@ -297,9 +306,14 @@ function boot(): void {
     });
     watcher.on('link', (link: Link) => popup.offerLink(link));
     settings.on('change', applySettings);
+    updater.on('status', (s: UpdateStatus) => {
+      sendToMain('update:status', s);
+      notify('Klipp update', s.portable ? `Klipp ${s.version} is available for download.` : `Klipp ${s.version} is ready and will be installed when you quit.`, showMainWindow);
+    });
 
     applySettings(settings.get());
     binaries.ensure();
+    if (app.isPackaged) updater.start();
     if (!app.isPackaged) import('./devhooks.js').then(m => m.install({ clipboard, settings, downloader, watcher, popup, parseLink, getMainWindow: () => mainWindow, quit: () => { isQuitting = true; app.quit(); } }));
   });
 

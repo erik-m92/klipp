@@ -33,6 +33,11 @@ contextBridge.exposeInMainWorld('api', {
     update: () => ipcRenderer.invoke('binaries:update'),
     onStatus: (cb: (data: unknown) => void) => on('binaries:status', cb),
   },
+  update: {
+    status: () => ipcRenderer.invoke('update:status'),
+    install: () => ipcRenderer.invoke('update:install'),
+    onStatus: (cb: (data: unknown) => void) => on('update:status', cb),
+  },
   clipboard: {
     readText: () => ipcRenderer.invoke('clipboard:read'),
   },

@@ -19,6 +19,12 @@ electronFuses:
   onlyLoadAppFromAsar: true
   resetAdHocDarwinSignature: true   # nach dem Fuse-Flip neu ad-hoc signieren, sonst killt macOS die App
 
+# Hier sucht die App nach Updates (landet als app-update.yml in der App). Hochgeladen wird mit npm run release:upload.
+publish:
+  provider: github
+  owner: erik-m92
+  repo: klipp-release
+
 mac:
   category: public.app-category.utilities
   icon: build/icon.png

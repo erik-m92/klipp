@@ -86,6 +86,11 @@ export interface BinStatus {
   error: string | null;
 }
 
+export interface UpdateStatus {
+  version: string;
+  portable: boolean; // nur Hinweis, keine Installation
+}
+
 export interface Match {
   id: string;
   title: string;

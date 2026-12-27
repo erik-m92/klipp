@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { AddRequest, AppInfo, BinariesStatus, Format, LinkInfo, Offer, PopupAction, QueueItem, Settings } from './shared/types';
+import type { AddRequest, AppInfo, BinariesStatus, Format, LinkInfo, Offer, PopupAction, QueueItem, Settings, UpdateStatus } from './shared/types';
 
 type Unsubscribe = () => void;
 
@@ -29,6 +29,11 @@ interface Api {
     ensure(): Promise<BinariesStatus>;
     update(): Promise<unknown>;
     onStatus(cb: (status: BinariesStatus) => void): Unsubscribe;
+  };
+  update: {
+    status(): Promise<UpdateStatus | null>;
+    install(): Promise<void>;
+    onStatus(cb: (status: UpdateStatus) => void): Unsubscribe;
   };
   clipboard: {
     readText(): Promise<string>;

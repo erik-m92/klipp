@@ -1,6 +1,6 @@
 import { useState, type ButtonHTMLAttributes } from 'react';
 import { ArrowDown, ArrowUp, Folder, Search, Settings as SettingsIcon } from 'lucide-react';
-import { useAppInfo, useBinaries, useQueue, useSettings } from './hooks';
+import { useAppInfo, useBinaries, useQueue, useSettings, useUpdate } from './hooks';
 import DownloadForm from './DownloadForm';
 import DetailPanel from './DetailPanel';
 import Settings from './Settings';
@@ -49,6 +49,7 @@ export default function App() {
   const items = useQueue();
   const binaries = useBinaries();
   const appInfo = useAppInfo();
+  const update = useUpdate();
   const [view, setView] = useState<'downloads' | 'settings'>('downloads');
   const [source, setSource] = useState<Source | 'all'>('all');
   const [tab, setTab] = useState<TabKey>('all');
@@ -94,6 +95,16 @@ export default function App() {
             )}
           </div>
         </nav>
+        {update && (
+          <Button
+            id="btnUpdate"
+            className="m-2"
+            title={update.portable ? 'Opens the download page' : 'Restarts Klipp and cancels running downloads. Otherwise the update is installed when you quit.'}
+            onClick={() => window.api.update.install()}
+          >
+            {update.portable ? `Download Klipp ${update.version}` : `Restart to update to ${update.version}`}
+          </Button>
+        )}
         <button
           type="button"
           title="Tool status"
